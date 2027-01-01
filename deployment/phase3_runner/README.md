@@ -1,0 +1,37 @@
+# PVPBOT 私人对练面板 · Runner
+
+**V2254 进攻版**是默认选项，喜欢近身连续施压。**V2255 保守版**出手更谨慎。两个模型都在这个包里，均[仅限非商业使用](MODEL_LICENSE.md)，禁止转卖、捆绑销售、接入收费工具或提供收费代打。
+
+## 开始对练
+
+1. 双方同意后，用各自的游戏和普通泳池 2.0.3（DenMaps 1.7.0-beta19）进入隔离私房。请勿在官方联机环境运行。用 Windows x64 把 ZIP 完整解压到可写文件夹，同一台电脑先关闭玩家采集器和其他控制程序。
+2. 核对模型端键位。WASD 移动，空格跑动和翻滚，鼠标左键轻击、右键防御，F 跳跃，← 重击，→ 战技，Shift 蹲伏。无需先按 E＋1 刷新、开启 Buff 或穿指定装备。训练使用中等负重，双手共持火焰枪小刺。
+3. 双击 `代打面板.cmd`，从下拉框选择版本，点「载入模型」。面板自动识别泳池。首次载入会从 Emilia 维护的帧表站下载五份 1.17 数据，在本机转换并校验。请先阅读[原站条款](https://er-frame-data.nyasu.business/tos)。校验通过后可离线载入，两版共用同一份帧表。F11 变亮并显示「就绪」后再开始。
+4. 征得双方同意后再记录。默认勾选「对战时在本机保存模型数据」，只想切磋可取消。切回游戏，手动锁定对手，按 **F11** 开始接管，按 **F10** 立即停控并停录。
+5. **再打一局**　丢锁、切换目标、切出游戏或角色倒下时，面板停止控制并松键，模型仍在。准备好后重新锁定，再按 F11。**换模型**　先按 F10，点「卸载模型」，再选择另一版并载入。
+
+**无法联网时**　双击 `import_frames.cmd`，选择你有权使用的 1.17 原始数据目录。目录里需要 `animations.json`、`attacks.json`、`ToughnessParam.json`、`EquipParamWeapon.json`、`Bullet.json`。导入后可运行 `test.cmd`，出现 `UI_OK` 和 `PASS` 表示界面与模拟推理自检通过。
+
+「打开记录文件夹」可查看本机的 `runs/duel/模型对战数据/`。每次接管各存一份战斗数据，不录屏、不录音、不自动上传。请勿分享未完成的 `.part` 文件或整个运行目录。无法确认终局血量时，胜负显示为「未判定」。
+
+若无法就绪，请核对游戏和泳池版本、启动方式及操作权限。若面板提示松键失败，请检查按键状态并退出面板。游戏补丁若改动小刺的判定或取消时机，需复核帧表并重新测试。
+
+## English
+
+**V2254 (Aggressive)** is the default and keeps up pressure at close range. **V2255 (Conservative)** picks its openings more cautiously. Both are included and [licensed for noncommercial use only](MODEL_LICENSE.md). Do not resell them, bundle them with paid products or use them in paid tools or services.
+
+1. With everyone's consent, join an isolated private room using your own copies of the game and the standard 泳池 2.0.3 mod (DenMaps 1.7.0-beta19). Keep the Runner out of official online play. Extract the entire ZIP to a writable folder on Windows x64. Close PlayerCollector and other controllers on this PC.
+2. Check the bot's bindings. Use WASD to move, Space to sprint or roll, left mouse for light attacks, right mouse for guard, F to jump, ← for heavy attacks, → for the weapon skill and Shift to crouch. No character reset, buff or specific gear is required. The bot trained at medium load with a two-handed Cleanrot Knight's Sword and Flame Spear.
+3. Open `代打面板.cmd`, choose a version and click **载入模型 (Load model)**. The panel detects the mod automatically. On first load, the Runner downloads five 1.17 files from Emilia’s frame data site, converts them and verifies them locally. Read the [site terms](https://er-frame-data.nyasu.business/tos) first. Both models can then load offline using the same files. Wait for **就绪 (Ready)** and an active F11 indicator.
+4. Record only with everyone's permission. To play without saving match data, clear **对战时在本机保存模型数据 (Save model data locally)**. Switch to the game, lock on to the other player and press **F11** to start. **F10** stops bot control and recording.
+5. If you lose lock-on, change targets, switch windows or a character dies, the Runner releases the controls and keeps the model loaded. Lock on again and press **F11** for the next duel. To change models, press **F10**, click **卸载模型 (Unload model)**, then choose and load the other version.
+
+**Offline import.** Run `import_frames.cmd` and select a folder containing the five authorized 1.17 source files listed above. Run `test.cmd` and look for `UI_OK` and `PASS` to confirm the interface and simulated inference checks passed.
+
+Click **打开记录文件夹 (Open recordings)** to find the local files in `runs/duel/模型对战数据/`. The Runner saves combat data per session without recording video or audio or uploading files. Keep incomplete `.part` files and the full program folder private. An unconfirmed outcome appears as **未判定 (Undetermined)**.
+
+If the Runner isn't ready, check the game and mod versions, launch method and permissions. If key release fails, check the controls and exit the panel. If a patch changes hit detection or cancel timing for this sword, recheck the frame data and retest the models.
+
+感谢 Emilia 和 [Elden Ring Frame Data Explorer](https://er-frame-data.nyasu.business/) 的贡献者。帧数据和人工标签适用[原站条款](https://er-frame-data.nyasu.business/tos)，禁止商用及营销分析。
+
+Thanks to Emilia and the contributors to Elden Ring Frame Data Explorer. The [site terms](https://er-frame-data.nyasu.business/tos) cover the frame data and manual labels and prohibit commercial use and marketing analysis.

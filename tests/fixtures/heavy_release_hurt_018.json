@@ -1,0 +1,991 @@
+{
+  "source_sha256": {
+    "runs/live/full_tactics_continuity_train_018/learner/samples.jsonl": "560f4b81f6e48cf76fb15bd26d329afc436ee6f1bd4de809d5c6af16c8e2f163",
+    "runs/live/full_tactics_continuity_train_018/events.jsonl": "420f44c5694937d7b4aa06366f36fea2af77cdd82ea373c3eda6a9728cd09595"
+  },
+  "rows": [
+    {
+      "sequence": 1697,
+      "read_ended": 37523.4582272,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.4578562,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 27032010,
+        "animation_elapsed_seconds": 0.49999794363975525,
+        "animation_duration_seconds": 1.6666666269302368,
+        "animation_speed": 1.0,
+        "hp": 1096,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "d",
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1698,
+      "read_ended": 37523.507587,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.507214,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.0,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "d",
+          "heavy",
+          "space",
+          "w"
+        ],
+        "pending": {
+          "heavy": "live_20260920T153037_796668Z:D_pvp:3:a123"
+        },
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1699,
+      "read_ended": 37523.5580355,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.5576527,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.04999980702996254,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "d",
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1700,
+      "read_ended": 37523.6077482,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.6073772,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.09999962151050568,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1701,
+      "read_ended": 37523.6576737,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.6572861,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.1499994397163391,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1702,
+      "read_ended": 37523.7079114,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.707543,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.19999925792217255,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1703,
+      "read_ended": 37523.7577777,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.7574081,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.24999907612800598,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1704,
+      "read_ended": 37523.8079368,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.8075679,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.29999884963035583,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1705,
+      "read_ended": 37523.8576134,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.8572441,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5001,
+        "animation_elapsed_seconds": 0.3499986231327057,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1706,
+      "read_ended": 37523.9078996,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.9075333,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.0,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1707,
+      "read_ended": 37523.957888,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37523.9575218,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.04999980702996254,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1708,
+      "read_ended": 37524.0075395,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.0071727,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.09999962151050568,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 812,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1709,
+      "read_ended": 37524.0579821,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.0575969,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.1499994397163391,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1710,
+      "read_ended": 37524.1079914,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.1076199,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.19999925792217255,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1711,
+      "read_ended": 37524.157939,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.1575636,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.24999907612800598,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1712,
+      "read_ended": 37524.207875,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.2075097,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.29999884963035583,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1713,
+      "read_ended": 37524.2577811,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.257359,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.3499986231327057,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1714,
+      "read_ended": 37524.3080144,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.3076485,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.39999839663505554,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1715,
+      "read_ended": 37524.3575498,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.3571804,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.4499981701374054,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1716,
+      "read_ended": 37524.4076783,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.4073123,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.49999794363975525,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1717,
+      "read_ended": 37524.4575345,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.4571675,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.5499977469444275,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1718,
+      "read_ended": 37524.5076117,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.5072482,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.5999975204467773,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1719,
+      "read_ended": 37524.5579037,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.5575337,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.016663968563079834,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1720,
+      "read_ended": 37524.6075979,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.6072351,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.06666377186775208,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 561,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1721,
+      "read_ended": 37524.6578263,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.6574323,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 10020210,
+        "animation_elapsed_seconds": 0.11666359007358551,
+        "animation_duration_seconds": 0.6333333253860474,
+        "animation_speed": 1.0,
+        "hp": 306,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    },
+    {
+      "sequence": 1722,
+      "read_ended": 37524.7077861,
+      "slot": {
+        "valid": true,
+        "sample_ended": 37524.7074133,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_internal_id": 5000,
+        "animation_elapsed_seconds": 0.03333320468664169,
+        "animation_duration_seconds": 0.5,
+        "animation_speed": 1.0,
+        "hp": 1089,
+        "local_id": 18446744069804654592
+      },
+      "input": {
+        "enabled": true,
+        "fault_reason": null,
+        "held": [
+          "space",
+          "w"
+        ],
+        "pending": {},
+        "held_tactics": {},
+        "tactic_schema": "direction9_sprint3_tactic15_v2",
+        "tactic_count": 15,
+        "maintenance_held": [],
+        "maintenance_inputs_permitted": false,
+        "control_owner": "policy"
+      }
+    }
+  ],
+  "events": [
+    {
+      "event": "full_tactic_decision",
+      "action_id": "live_20260920T153037_796668Z:D_pvp:3:a123",
+      "action": [
+        8,
+        0,
+        3
+      ],
+      "actual_mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "at": 37523.4701476
+    },
+    {
+      "event": "full_tactic_confirmation",
+      "record": {
+        "event": "full_tactic_started",
+        "observed_at": 37523.4582272,
+        "action_id": "live_20260920T153037_796668Z:D_pvp:3:a123",
+        "tactic": 3,
+        "tactic_name": "heavy_tap",
+        "source_at": 37523.4582272,
+        "submitted_at": 37523.4707354,
+        "deadline_at": 37525.4707354,
+        "status": "pending",
+        "replaced_transaction": null
+      },
+      "at": 37523.4707952
+    },
+    {
+      "event": "full_tactic_confirmation",
+      "record": {
+        "event": "full_tactic_interrupted",
+        "observed_at": 37523.507587,
+        "action_id": "live_20260920T153037_796668Z:D_pvp:3:a123",
+        "tactic": 3,
+        "tactic_name": "heavy_tap",
+        "source_at": 37523.4582272,
+        "submitted_at": 37523.4707354,
+        "deadline_at": 37525.4707354,
+        "status": "interrupted",
+        "reason": "hurt_animation_entry",
+        "result_clock": {
+          "animation_id": 5001,
+          "elapsed_s": 0.0,
+          "duration_s": 0.5,
+          "sample_ended": 37523.507214
+        }
+      },
+      "at": 37523.5144785
+    },
+    {
+      "event": "full_tactic_decision",
+      "action_id": "live_20260920T153037_796668Z:D_pvp:3:a124",
+      "action": [
+        8,
+        0,
+        5
+      ],
+      "actual_mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "at": 37523.519772
+    },
+    {
+      "event": "full_tactic_confirmation",
+      "record": {
+        "event": "full_tactic_started",
+        "observed_at": 37523.507587,
+        "action_id": "live_20260920T153037_796668Z:D_pvp:3:a124",
+        "tactic": 5,
+        "tactic_name": "heavy_release",
+        "source_at": 37523.507587,
+        "submitted_at": 37523.5203593,
+        "deadline_at": 37525.5203593,
+        "status": "pending",
+        "replaced_transaction": null
+      },
+      "at": 37523.5204186
+    },
+    {
+      "event": "full_tactic_confirmation",
+      "record": {
+        "event": "physical_release_confirmed",
+        "observed_at": 37523.5580355,
+        "action_id": "live_20260920T153037_796668Z:D_pvp:3:a124",
+        "tactic": 5,
+        "tactic_name": "heavy_release",
+        "source_at": 37523.507587,
+        "submitted_at": 37523.5203593,
+        "deadline_at": 37525.5203593,
+        "status": "release_confirmed"
+      },
+      "at": 37523.5648416
+    },
+    {
+      "event": "full_tactic_confirmation",
+      "record": {
+        "event": "full_tactic_interrupted",
+        "observed_at": 37524.7077861,
+        "action_id": "live_20260920T153037_796668Z:D_pvp:3:a124",
+        "tactic": 5,
+        "tactic_name": "heavy_release",
+        "source_at": 37523.507587,
+        "submitted_at": 37523.5203593,
+        "deadline_at": 37525.5203593,
+        "status": "interrupted",
+        "reason": "hurt_animation_entry",
+        "result_clock": {
+          "animation_id": 5000,
+          "elapsed_s": 0.03333320468664169,
+          "duration_s": 0.5,
+          "sample_ended": 37524.7074133
+        }
+      },
+      "at": 37524.7146433
+    }
+  ]
+}

@@ -1,0 +1,698 @@
+[timing]
+tap_ms = 30
+retap_gap_ms = 10
+e_combo_pre_ms = 5
+e_combo_number_ms = 15
+e_combo_release_settle_ms = 10
+max_action_ms = 50
+
+[[actions]]
+id = 0
+name = "KEEP_ALL"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["hold_state"]
+
+[[actions]]
+id = 1
+name = "STOP_MOVE_RUN"
+dir = "NONE"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["movement"]
+
+[[actions]]
+id = 2
+name = "MOVE_F"
+dir = "F"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 3
+name = "MOVE_B"
+dir = "B"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 4
+name = "MOVE_L"
+dir = "L"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 5
+name = "MOVE_R"
+dir = "R"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 6
+name = "MOVE_FL"
+dir = "FL"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 7
+name = "MOVE_FR"
+dir = "FR"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 8
+name = "MOVE_BL"
+dir = "BL"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 9
+name = "MOVE_BR"
+dir = "BR"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["move"]
+
+[[actions]]
+id = 10
+name = "SPACE_HOLD_KEEP_DIR"
+dir = "KEEP"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 11
+name = "SPACE_RELEASE_KEEP_DIR"
+dir = "KEEP"
+space = "RELEASE"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 12
+name = "SPACE_TAP_KEEP_DIR"
+dir = "KEEP"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll", "backstep"]
+
+[[actions]]
+id = 13
+name = "BACKSTEP"
+dir = "NONE"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["backstep"]
+
+[[actions]]
+id = 14
+name = "ROLL_F"
+dir = "F"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 15
+name = "ROLL_B"
+dir = "B"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 16
+name = "ROLL_L"
+dir = "L"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 17
+name = "ROLL_R"
+dir = "R"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 18
+name = "ROLL_FL"
+dir = "FL"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 19
+name = "ROLL_FR"
+dir = "FR"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 20
+name = "ROLL_BL"
+dir = "BL"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 21
+name = "ROLL_BR"
+dir = "BR"
+space = "TAP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["roll"]
+
+[[actions]]
+id = 22
+name = "RUN_F"
+dir = "F"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 23
+name = "RUN_B"
+dir = "B"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 24
+name = "RUN_L"
+dir = "L"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 25
+name = "RUN_R"
+dir = "R"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 26
+name = "RUN_FL"
+dir = "FL"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 27
+name = "RUN_FR"
+dir = "FR"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 28
+name = "RUN_BL"
+dir = "BL"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 29
+name = "RUN_BR"
+dir = "BR"
+space = "HOLD"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["run"]
+
+[[actions]]
+id = 30
+name = "LIGHT_TAP"
+dir = "KEEP"
+space = "KEEP"
+light = "TAP"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["attack", "light"]
+
+[[actions]]
+id = 31
+name = "JUMP_TAP"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "TAP"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["jump"]
+
+[[actions]]
+id = 32
+name = "CROUCH_TAP"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "TAP"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["crouch"]
+
+[[actions]]
+id = 33
+name = "HEAVY_TAP"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "TAP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["attack", "heavy"]
+
+[[actions]]
+id = 34
+name = "HEAVY_HOLD"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "HOLD"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["attack", "heavy", "hold"]
+
+[[actions]]
+id = 35
+name = "HEAVY_RELEASE"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "RELEASE"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["attack", "heavy", "release"]
+
+[[actions]]
+id = 36
+name = "GUARD_TAP"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "TAP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["guard"]
+
+[[actions]]
+id = 37
+name = "GUARD_HOLD"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "HOLD"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["guard", "hold"]
+
+[[actions]]
+id = 38
+name = "GUARD_RELEASE"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "RELEASE"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["guard", "release"]
+
+[[actions]]
+id = 39
+name = "SKILL_TAP"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "TAP"
+drink = "-"
+spell = "-"
+tags = ["skill"]
+
+[[actions]]
+id = 40
+name = "SKILL_HOLD"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "HOLD"
+drink = "-"
+spell = "-"
+tags = ["skill", "hold"]
+
+[[actions]]
+id = 41
+name = "SKILL_RELEASE"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "RELEASE"
+drink = "-"
+spell = "-"
+tags = ["skill", "release"]
+
+[[actions]]
+id = 42
+name = "R_BUFF"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "TAP"
+spell = "-"
+tags = ["item", "buff", "r_buff"]
+
+[[actions]]
+id = 43
+name = "SWAP_SPELL"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "TAP"
+tags = ["spell"]
+
+[[actions]]
+id = 44
+name = "RELEASE_DIR_KEEP_RUN"
+dir = "NONE"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "KEEP"
+guard = "KEEP"
+skill = "KEEP"
+drink = "-"
+spell = "-"
+tags = ["movement", "run", "release_direction", "keep_space"]
+
+[[actions]]
+id = 45
+name = "DRINK_FP_E4"
+dir = "KEEP"
+space = "KEEP"
+light = "-"
+jump = "-"
+crouch = "-"
+heavy = "RELEASE"
+guard = "RELEASE"
+skill = "RELEASE"
+drink = "-"
+spell = "-"
+item4 = "TAP"
+tags = ["item", "drink", "fp", "e4", "partner_only"]

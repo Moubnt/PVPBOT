@@ -1,0 +1,1273 @@
+{
+  "source": "runs\\analysis\\full_tactics_001\\pending060_single_jump_audit\\evidence.json",
+  "source_sha256": "2404d54aa8b46afe7d6361fdb9e0e688f52fe4a0204f66320f067b21e92c77db",
+  "start": {
+    "event": "full_tactic_started",
+    "observed_at": 96961.4071695,
+    "action_id": "live_20260921T080106_396181Z:D_pvp:2:a685",
+    "tactic": 12,
+    "tactic_name": "jump",
+    "source_at": 96961.4071695,
+    "submitted_at": 96961.4212638,
+    "deadline_at": 96963.4212638,
+    "status": "pending",
+    "replaced_transaction": null
+  },
+  "jump_candidate": {
+    "family": [
+      10202112,
+      10202113,
+      10202115,
+      10202116,
+      10202117,
+      10202118,
+      10202120,
+      10202125,
+      10202126,
+      10202127,
+      10202130,
+      10202140,
+      10202000,
+      10202010,
+      10202011,
+      10202012,
+      10202013,
+      10202020,
+      10202021,
+      10202022,
+      10202023,
+      10202030,
+      10202040,
+      10202100,
+      10202110,
+      10202111
+    ]
+  },
+  "actual_key_events": [
+    {
+      "event_seq": 3798,
+      "monotonic": 96961.421923,
+      "event": "key_event",
+      "operation": "press",
+      "key": "jump",
+      "request_id": "live_20260921T080106_396181Z:D_pvp:2:a685",
+      "held_after": [
+        "jump",
+        "space"
+      ]
+    },
+    {
+      "event_seq": 3800,
+      "monotonic": 96961.4582526,
+      "event": "key_event",
+      "operation": "release",
+      "key": "jump",
+      "request_id": "live_20260921T080106_396181Z:D_pvp:2:a685",
+      "held_after": [
+        "space"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sequence": 1880,
+      "at": 96961.4071695,
+      "slot": {
+        "hp": 577,
+        "animation_a": 10202021,
+        "animation_b": 10202021,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033240,
+        "animation_elapsed_seconds": 0.04999980702996254,
+        "animation_duration_seconds": 1.0,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 6,
+        "animation_clock_write_index": 7,
+        "animation_play_time2_seconds": 0.06666640937328339,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.4066466,
+        "sample_ended": 96961.4066466
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1881,
+      "at": 96961.4588665,
+      "slot": {
+        "hp": 577,
+        "animation_a": 10202021,
+        "animation_b": 10202021,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033240,
+        "animation_elapsed_seconds": 0.09999962151050568,
+        "animation_duration_seconds": 1.0,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 9,
+        "animation_clock_write_index": 0,
+        "animation_play_time2_seconds": 0.11666622757911682,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.4576694,
+        "sample_ended": 96961.4576694
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1882,
+      "at": 96961.507537,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033240,
+        "animation_b": 27033240,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033240,
+        "animation_elapsed_seconds": 0.1499994397163391,
+        "animation_duration_seconds": 1.0,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 2,
+        "animation_clock_write_index": 3,
+        "animation_play_time2_seconds": 0.16666604578495026,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.5071615,
+        "sample_ended": 96961.5071615
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1883,
+      "at": 96961.5574309,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033240,
+        "animation_b": 27033240,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033240,
+        "animation_elapsed_seconds": 0.19999925792217255,
+        "animation_duration_seconds": 1.0,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 5,
+        "animation_clock_write_index": 6,
+        "animation_play_time2_seconds": 0.2166658639907837,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.5570633,
+        "sample_ended": 96961.5570633
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1884,
+      "at": 96961.6075198,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033240,
+        "animation_b": 27033240,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.23228034377098083,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 8,
+        "animation_clock_write_index": 9,
+        "animation_play_time2_seconds": 0.24894694983959198,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.6071438,
+        "sample_ended": 96961.6071438
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1885,
+      "at": 96961.6573117,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033240,
+        "animation_b": 27033240,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.2822801470756531,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 1,
+        "animation_clock_write_index": 2,
+        "animation_play_time2_seconds": 0.298946738243103,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.6569403,
+        "sample_ended": 96961.6569403
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1886,
+      "at": 96961.7082619,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033270,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.33227992057800293,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 4,
+        "animation_clock_write_index": 5,
+        "animation_play_time2_seconds": 0.3489465117454529,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.7075665,
+        "sample_ended": 96961.7075665
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1887,
+      "at": 96961.7573921,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033270,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.3822796940803528,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 7,
+        "animation_clock_write_index": 8,
+        "animation_play_time2_seconds": 0.39894628524780273,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.7570235,
+        "sample_ended": 96961.7570235
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1888,
+      "at": 96961.8076552,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033270,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.43227946758270264,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 0,
+        "animation_clock_write_index": 1,
+        "animation_play_time2_seconds": 0.4489460587501526,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.8066475,
+        "sample_ended": 96961.8066475
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1889,
+      "at": 96961.8572495,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033270,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.4822792410850525,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 3,
+        "animation_clock_write_index": 4,
+        "animation_play_time2_seconds": 0.49894583225250244,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.8568702,
+        "sample_ended": 96961.8568702
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1890,
+      "at": 96961.9085731,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033270,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033270,
+        "animation_elapsed_seconds": 0.5322790145874023,
+        "animation_duration_seconds": 2.4000000953674316,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 6,
+        "animation_clock_write_index": 7,
+        "animation_play_time2_seconds": 0.5489456057548523,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.907814,
+        "sample_ended": 96961.907814
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1891,
+      "at": 96961.9578361,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033270,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.0,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 9,
+        "animation_clock_write_index": 0,
+        "animation_play_time2_seconds": 0.016666602343320847,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96961.9574427,
+        "sample_ended": 96961.9574427
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1892,
+      "at": 96962.0071369,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.04999980702996254,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 2,
+        "animation_clock_write_index": 3,
+        "animation_play_time2_seconds": 0.06666640937328339,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.0065131,
+        "sample_ended": 96962.0065131
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1893,
+      "at": 96962.05836,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.09999962151050568,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 5,
+        "animation_clock_write_index": 6,
+        "animation_play_time2_seconds": 0.11666622757911682,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.0579852,
+        "sample_ended": 96962.0579852
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1894,
+      "at": 96962.1071243,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.1499994397163391,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 8,
+        "animation_clock_write_index": 9,
+        "animation_play_time2_seconds": 0.16666604578495026,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.1066214,
+        "sample_ended": 96962.1066214
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1895,
+      "at": 96962.1573681,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033270,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.19999925792217255,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 1,
+        "animation_clock_write_index": 2,
+        "animation_play_time2_seconds": 0.2166658639907837,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.1569976,
+        "sample_ended": 96962.1569976
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1896,
+      "at": 96962.207274,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.24999907612800598,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 4,
+        "animation_clock_write_index": 5,
+        "animation_play_time2_seconds": 0.26666566729545593,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.2067548,
+        "sample_ended": 96962.2067548
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1897,
+      "at": 96962.2572071,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.29999884963035583,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 7,
+        "animation_clock_write_index": 8,
+        "animation_play_time2_seconds": 0.31666600704193115,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.2566734,
+        "sample_ended": 96962.2566734
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1898,
+      "at": 96962.3071972,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.3500003218650818,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 0,
+        "animation_clock_write_index": 1,
+        "animation_play_time2_seconds": 0.3666674792766571,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.3066544,
+        "sample_ended": 96962.3066544
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1899,
+      "at": 96962.3573271,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.40000179409980774,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 3,
+        "animation_clock_write_index": 4,
+        "animation_play_time2_seconds": 0.41666895151138306,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.3569533,
+        "sample_ended": 96962.3569533
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1900,
+      "at": 96962.4089559,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.4500032663345337,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 6,
+        "animation_clock_write_index": 7,
+        "animation_play_time2_seconds": 0.466670423746109,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.4080263,
+        "sample_ended": 96962.4080263
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1901,
+      "at": 96962.4572332,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.500004768371582,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 9,
+        "animation_clock_write_index": 0,
+        "animation_play_time2_seconds": 0.5166719555854797,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.4568626,
+        "sample_ended": 96962.4568626
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "d",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1902,
+      "at": 96962.507552,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.5500063300132751,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 2,
+        "animation_clock_write_index": 3,
+        "animation_play_time2_seconds": 0.5666744112968445,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.50718,
+        "sample_ended": 96962.50718
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "d",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1903,
+      "at": 96962.5572789,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.6000095009803772,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 5,
+        "animation_clock_write_index": 6,
+        "animation_play_time2_seconds": 0.6166770458221436,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.5569038,
+        "sample_ended": 96962.5569038
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "d",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1904,
+      "at": 96962.6070859,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.6500121355056763,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 8,
+        "animation_clock_write_index": 9,
+        "animation_play_time2_seconds": 0.6666796803474426,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.6065996,
+        "sample_ended": 96962.6065996
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "d",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1905,
+      "at": 96962.6604365,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.7000147700309753,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 1,
+        "animation_clock_write_index": 2,
+        "animation_play_time2_seconds": 0.7166823148727417,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.6593707,
+        "sample_ended": 96962.6593707
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1906,
+      "at": 96962.7088403,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.7500174045562744,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 4,
+        "animation_clock_write_index": 5,
+        "animation_play_time2_seconds": 0.7666849493980408,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.7078947,
+        "sample_ended": 96962.7078947
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1907,
+      "at": 96962.7580006,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.8000200390815735,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 7,
+        "animation_clock_write_index": 8,
+        "animation_play_time2_seconds": 0.8166875839233398,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.757591,
+        "sample_ended": 96962.757591
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1908,
+      "at": 96962.807174,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 27033271,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 27033271,
+        "animation_elapsed_seconds": 0.8500207662582397,
+        "animation_duration_seconds": 1.8333333730697632,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 0,
+        "animation_clock_write_index": 1,
+        "animation_play_time2_seconds": 0.8667395710945129,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.8066425,
+        "sample_ended": 96962.8066425
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1909,
+      "at": 96962.8573582,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 10020111,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 10020111,
+        "animation_elapsed_seconds": 0.033437579870224,
+        "animation_duration_seconds": 0.800000011920929,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 3,
+        "animation_clock_write_index": 4,
+        "animation_play_time2_seconds": 0.050156369805336,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.8569865,
+        "sample_ended": 96962.8569865
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1910,
+      "at": 96962.9070554,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 10020111,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 10020111,
+        "animation_elapsed_seconds": 0.08359394967556,
+        "animation_duration_seconds": 0.800000011920929,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 6,
+        "animation_clock_write_index": 7,
+        "animation_play_time2_seconds": 0.100312739610672,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.9065186,
+        "sample_ended": 96962.9065186
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1911,
+      "at": 96962.9572626,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 10020111,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 10020111,
+        "animation_elapsed_seconds": 0.133750319480896,
+        "animation_duration_seconds": 0.800000011920929,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 9,
+        "animation_clock_write_index": 0,
+        "animation_play_time2_seconds": 0.150469109416008,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96962.9567487,
+        "sample_ended": 96962.9567487
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "a",
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1912,
+      "at": 96963.00733,
+      "slot": {
+        "hp": 577,
+        "animation_a": 27033271,
+        "animation_b": 10020111,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 10020111,
+        "animation_elapsed_seconds": 0.183906689286232,
+        "animation_duration_seconds": 0.800000011920929,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 2,
+        "animation_clock_write_index": 3,
+        "animation_play_time2_seconds": 0.200625479221344,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96963.0069475,
+        "sample_ended": 96963.0069475
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1913,
+      "at": 96963.0584005,
+      "slot": {
+        "hp": 330,
+        "animation_a": 27033271,
+        "animation_b": 10020111,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 10020111,
+        "animation_elapsed_seconds": 0.234063059091568,
+        "animation_duration_seconds": 0.800000011920929,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 5,
+        "animation_clock_write_index": 6,
+        "animation_play_time2_seconds": 0.2507818341255188,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96963.0574234,
+        "sample_ended": 96963.0574234
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    },
+    {
+      "sequence": 1914,
+      "at": 96963.1070393,
+      "slot": {
+        "hp": 330,
+        "animation_a": 5000,
+        "animation_b": 10020111,
+        "animation_speed": 1.0,
+        "valid": true,
+        "read_errors": {},
+        "animation_internal_id": 5000,
+        "animation_elapsed_seconds": 0.03333320468664169,
+        "animation_duration_seconds": 0.5,
+        "animation_clock_observed": true,
+        "animation_clock_status": "observed",
+        "animation_clock_source": "CSChrTimeActModule.anim_queue[read_idx].play_time",
+        "animation_clock_read_index": 8,
+        "animation_clock_write_index": 9,
+        "animation_play_time2_seconds": 0.04999980702996254,
+        "animation_clock_entry_count": 1,
+        "animation_clock_selection_version": "read-index-single-or-observed-jump-or-finite-guard-or-exact-skill-recovery-v12",
+        "read_ended": 96963.1064816,
+        "sample_ended": 96963.1064816
+      },
+      "input": {
+        "held_keys_observed": true,
+        "held_keys": [
+          "s",
+          "space"
+        ],
+        "pending_observed": true,
+        "pending": {}
+      }
+    }
+  ]
+}

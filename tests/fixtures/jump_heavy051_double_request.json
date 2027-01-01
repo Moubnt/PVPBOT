@@ -1,0 +1,44 @@
+{
+  "source_evidence": "runs\\analysis\\full_tactics_001\\run_intrinsic051_policy_integrity_audit\\suspect_jump_chain.json",
+  "source_sha256": "e8edcc88873a4912139a1c72736fda4867781ff8603280d6fbbbf2efe2a0e392",
+  "initial": {
+    "action_id": "live_20260921T014304_832158Z:D_pvp:10:a1137",
+    "source_at": 74690.8662473,
+    "submitted_at": 74690.8766401,
+    "observed_at": 74690.9662231,
+    "result_clock": {
+      "animation_id": 27033240,
+      "elapsed_s": 0.01666742004454136,
+      "duration_s": 1.0,
+      "sample_ended": 74690.9658609
+    },
+    "source_clock": {
+      "animation_id": 10202021,
+      "phase_s": 0.16666604578495026,
+      "duration_s": 0.800000011920929,
+      "speed": 1.0,
+      "sample_ended": 74690.8658834,
+      "age_s": 0.000363900006050244
+    }
+  },
+  "duplicate": {
+    "action_id": "live_20260921T014304_832158Z:D_pvp:10:a1139",
+    "source_at": 74690.9662231,
+    "submitted_at": 74690.9771992,
+    "observed_at": 74691.5163498,
+    "result_clock": {
+      "animation_id": 27033270,
+      "elapsed_s": 0.5472039580345154,
+      "duration_s": 2.4000000953674316,
+      "sample_ended": 74691.5159783
+    },
+    "source_clock": {
+      "animation_id": 27033240,
+      "phase_s": 0.01666742004454136,
+      "duration_s": 1.0,
+      "speed": 1.0,
+      "sample_ended": 74690.9658609,
+      "age_s": 0.00036219999310560524
+    }
+  }
+}

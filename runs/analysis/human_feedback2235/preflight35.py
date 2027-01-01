@@ -1,0 +1,150 @@
+"""Offline V2235 registration, evaluator attachment and masked action checks."""
+from argparse import ArgumentParser
+from pathlib import Path
+import json
+import os
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+sys.dont_write_bytecode=True
+T=Path(__file__).resolve().parent
+ROOT=T.parents[2]
+sys.path[:0]=[str(ROOT),str(ROOT/'scripts')]
+from runs.analysis.human_restart import human, binding as b
+from runs.analysis.human_feedback2231 import branch, jump_policy
+from runs.analysis.human_feedback2235 import registry35 as registry
+from runs.analysis.human_feedback2235.package35 import validate_or_install
+from scripts.train_live import validate_frozen_release2225
+from pvpbot2.checkpoint import load_checkpoint
+from pvpbot2.boundary_ppo import BoundaryMaskablePPO
+from pvpbot2.frozen_human_drain import FrozenHumanBackend
+from pvpbot2.guard_direction_policy import GuardDirectionPolicy
+from pvpbot2.guard_reset_option import GuardResetOption
+from pvpbot2.guard_reset_execution import GuardResetExecution
+
+
+def attach_offline(spec, model, metadata, *, deferred):
+    """Never instantiate LocalGame, open a device, or call the actual backend start."""
+    from pvpbot2.roll_turn_option import RollTurnOption
+    fake=FrozenHumanBackend.__new__(FrozenHumanBackend)
+    fake.run_id='preflight-2235'
+    fake.frozen_human_handoff=fake.frozen_human_pair_v2=fake.allow_short_miss_pair=True
+    fake.local=None
+    fake.action_masks=lambda:np.ones(28,dtype=bool)
+    manager=SimpleNamespace(backend=fake,mask=lambda legacy:legacy,
+                            sampled_guard_reset_source=lambda *a,**k:None,row=None)
+    fake.full_tactic_manager=manager
+    config=metadata['manifest']['full_tactics_configuration']['config']
+    option=GuardResetOption(manager,version=config['guard_reset_option_version'])
+    manager.guard_reset_option=option
+    dummy=SimpleNamespace()
+    execution=GuardResetExecution(dummy)
+    dummy._guard_reset_execution=execution
+    marker=object()
+    def bind_dummy():
+        assert fake.local is None
+        fake.local=SimpleNamespace(runtime=dummy)
+        return marker
+    def no_io(*args,**kw):
+        raise AssertionError('unexpected call to device cleanup')
+    fake.start=bind_dummy
+    fake.stop=fake.close=no_io
+    if not deferred:
+        bind_dummy()
+    b.install(spec,model,fake,metadata)
+    if deferred:
+        assert not execution.allow_directional and option.direction_policy is None
+        assert fake.__dict__['start']() is marker
+    assert execution.allow_directional and type(option.direction_policy) is GuardDirectionPolicy
+    assert option.direction_policy.export()==b.read(registry.FOLDER/'guard.json')
+    assert type(fake.roll_turn_option) is RollTurnOption
+    assert list(fake.roll_turn_option.records)==b.read(registry.FOLDER/'turn.json')['records']
+    assert type(fake.jump_policy_v2231b) is jump_policy.Adapter
+    assert fake.jump_policy_v2231b.payload==branch.checked()[1]
+    assert fake.human_restart_profile==spec and fake.human_animation_audit_only
+    mask=fake.action_masks()
+    assert not mask[24] and mask.sum()==27
+    try:
+        b.install(spec,model,fake,metadata)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('duplicate installation accepted')
+
+
+@torch.no_grad()
+def masked_checks(model,episodes):
+    counts=dict(host=0,human=0)
+    for ep in episodes:
+        for side in counts:
+            with np.load(T/'batches'/ep[side]['name'],allow_pickle=False) as f:
+                x,m=f['x'],f['m']
+            assert len(x)==len(m)==ep[side]['n'] and m.shape[1]==28
+            # V2231b adds jumps via the separate adapter after the ground head.
+            m[:,24]=False
+            for start in range(0,len(x),256):
+                features=x[start:start+256]
+                mask=m[start:start+256]
+                for deterministic in (False,True):
+                    a,_=model.predict(features,action_masks=mask,deterministic=deterministic)
+                    idx=a.astype(np.int64)+np.array([0,9,12])
+                    assert mask[np.arange(len(features))[:,None],idx].all()
+                    assert not (a[:,2]==12).any()
+                counts[side]+=len(features)
+    return counts
+
+
+def test(write=False):
+    if not __debug__:
+        raise RuntimeError('run without -O')
+    torch.set_num_threads(1)
+    torch.manual_seed(2235)
+    package=validate_or_install()
+    assert package['installed']
+    ck,digest,_=b.actor(2235)
+    assert digest==registry.EXPECTED
+    spec=human.offline(SimpleNamespace(version=2235,episodes=12,live=False))
+    assert not spec['learning'] and not spec['jump_only'] and spec['branch']=='V2235'
+    assert spec['variant']=='v2235_paired'
+    assert human.trial_receipt(2235)['manifest_sha256']==digest
+    cfg=b.read(human.d.LAST_HUMAN/'configuration.json')['arguments']
+    flags=SimpleNamespace(**dict(cfg,resume=ck,root=ROOT,eval_episodes=12,validate_only=True))
+    env=human.environment(spec,[0,0,human.d.probe.rule.FLOOR,human.d.probe.rule.HALF,.46],[0,0])
+    assert b.validate(flags,False,True,None,env)==spec
+    with patch.dict(os.environ,env,clear=True):
+        model,meta,extra=load_checkpoint(ck,env=None,model_class=BoundaryMaskablePPO,
+                                         device='cpu',restore_rng=False)
+        assert registry.verified_model(model,meta['manifest'])
+        norm=meta['normalization']['config']
+        validate_frozen_release2225(model,meta,norm,meta['manifest']['full_tactics_configuration']['config'],flags)
+        assert model.boundary_policy_version==extra['policy_version']==2235
+        assert b.policy_type(2235)==model.policy_class
+        for deferred in (True,False):
+            attach_offline(spec,model,meta,deferred=deferred)
+    state=torch.load(T/'trial01/state.pt',weights_only=True,map_location='cpu')
+    tensors=model.policy.state_dict()
+    assert tensors.keys()==state['policy'].keys()
+    assert all(torch.equal(p,state['policy'][k]) for k,p in tensors.items())
+    counts=masked_checks(model,b.read(ck.parent/'data.json')['episodes'])
+    assert counts==meta['manifest']['auxiliary_trial']['training_stats']['samples']
+    receipt=dict(version=2235,profile=spec,loaded=True,actor_equals_fit=True,mode='offline preparation only',
+                 trials_started=0,expected_episodes=12,eligibility_checks=2*sum(counts.values()),
+                 unique_rows=counts,training_enabled=False,package=package,immediate_attachment=True,
+                 deferred_attachment=True,unchanged_jump=True,duplicate_rejected=True,
+                 manifest_sha=digest,script=b.sha(Path(__file__)),registry=b.sha(Path(registry.__file__)),
+                 launcher=b.sha(Path(human.__file__)),binding=b.sha(Path(b.__file__)),
+                 train_live=b.sha(ROOT/'scripts/train_live.py'))
+    if write:
+        (T/'preflight.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf8')
+    print(json.dumps(receipt,indent=2),flush=True)
+    return receipt
+
+
+if __name__=='__main__':
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('--write',action='store_true',help='save preflight.json')
+    test(parser.parse_args().write)

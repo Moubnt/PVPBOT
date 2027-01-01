@@ -1,0 +1,3113 @@
+{
+ "catalog": "9b9fb9cfe69a639518a23796405cefe6202eaeac32d239eefd68f982f856c638",
+ "hz": 30,
+ "rows": {
+  "27032000": {
+   "active": [
+    [
+     13,
+     17
+    ]
+   ],
+   "iframes": [],
+   "name": "2h R1 1",
+   "windows": {
+    "attack": [
+     [
+      18,
+      68
+     ]
+    ],
+    "block": [
+     [
+      22,
+      66
+     ]
+    ],
+    "dodge": [
+     [
+      22,
+      68
+     ]
+    ],
+    "move": [
+     [
+      25,
+      68
+     ]
+    ]
+   }
+  },
+  "27032010": {
+   "active": [
+    [
+     12,
+     15
+    ]
+   ],
+   "iframes": [],
+   "name": "2h R1 2",
+   "windows": {
+    "attack": [
+     [
+      16,
+      64
+     ]
+    ],
+    "block": [
+     [
+      18,
+      59
+     ]
+    ],
+    "dodge": [
+     [
+      22,
+      64
+     ]
+    ],
+    "move": [
+     [
+      23,
+      64
+     ]
+    ]
+   }
+  },
+  "27032020": {
+   "active": [
+    [
+     13,
+     16
+    ]
+   ],
+   "iframes": [],
+   "name": "2h R1 3",
+   "windows": {
+    "attack": [
+     [
+      19,
+      66
+     ]
+    ],
+    "block": [
+     [
+      20,
+      62
+     ]
+    ],
+    "dodge": [
+     [
+      22,
+      65
+     ]
+    ],
+    "move": [
+     [
+      23,
+      65
+     ]
+    ]
+   }
+  },
+  "27032030": {
+   "active": [
+    [
+     12,
+     15
+    ]
+   ],
+   "iframes": [],
+   "name": "2h R1 4",
+   "windows": {
+    "attack": [
+     [
+      16,
+      64
+     ]
+    ],
+    "block": [
+     [
+      18,
+      59
+     ]
+    ],
+    "dodge": [
+     [
+      21,
+      64
+     ]
+    ],
+    "move": [
+     [
+      24,
+      64
+     ]
+    ]
+   }
+  },
+  "27032040": {
+   "active": [
+    [
+     14,
+     17
+    ]
+   ],
+   "iframes": [],
+   "name": "2h R1 5",
+   "windows": {
+    "attack": [
+     [
+      22,
+      65
+     ]
+    ],
+    "block": [
+     [
+      24,
+      65
+     ]
+    ],
+    "dodge": [
+     [
+      22,
+      65
+     ]
+    ],
+    "move": [
+     [
+      26,
+      65
+     ]
+    ]
+   }
+  },
+  "27032050": {
+   "active": [
+    [
+     14,
+     18
+    ]
+   ],
+   "iframes": [],
+   "name": "2h R1 6",
+   "windows": {
+    "attack": [
+     [
+      32,
+      67
+     ]
+    ],
+    "block": [
+     [
+      25,
+      63
+     ]
+    ],
+    "dodge": [
+     [
+      25,
+      63
+     ]
+    ],
+    "move": [
+     [
+      32,
+      65
+     ]
+    ]
+   }
+  },
+  "27032200": {
+   "active": [
+    [
+     16,
+     20
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Running R1",
+   "windows": {
+    "attack": [
+     [
+      24,
+      67
+     ]
+    ],
+    "block": [
+     [
+      30,
+      67
+     ]
+    ],
+    "dodge": [
+     [
+      28,
+      67
+     ]
+    ],
+    "move": [
+     [
+      31,
+      67
+     ]
+    ]
+   }
+  },
+  "27032210": {
+   "active": [
+    [
+     16,
+     19
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Running R2",
+   "windows": {
+    "attack": [
+     [
+      33,
+      76
+     ]
+    ],
+    "block": [
+     [
+      33,
+      76
+     ]
+    ],
+    "dodge": [
+     [
+      32,
+      76
+     ]
+    ],
+    "move": [
+     [
+      38,
+      76
+     ]
+    ]
+   }
+  },
+  "27032300": {
+   "active": [
+    [
+     8,
+     11
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Rolling R1",
+   "windows": {
+    "attack": [
+     [
+      18,
+      60
+     ]
+    ],
+    "block": [
+     [
+      19,
+      60
+     ]
+    ],
+    "dodge": [
+     [
+      18,
+      60
+     ]
+    ],
+    "move": [
+     [
+      21,
+      62
+     ]
+    ]
+   }
+  },
+  "27032310": {
+   "active": [
+    [
+     12,
+     14
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Crouch R1",
+   "windows": {
+    "attack": [
+     [
+      21,
+      63
+     ]
+    ],
+    "block": [
+     [
+      22,
+      63
+     ]
+    ],
+    "dodge": [
+     [
+      21,
+      63
+     ]
+    ],
+    "move": [
+     [
+      24,
+      65
+     ]
+    ]
+   }
+  },
+  "27032400": {
+   "active": [
+    [
+     19,
+     23
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Backstep R1",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      30,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      29,
+      69
+     ]
+    ],
+    "move": [
+     [
+      31,
+      69
+     ]
+    ]
+   }
+  },
+  "27033030": {
+   "active": [
+    [
+     10,
+     20
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Jumping R1",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033040": {
+   "active": [
+    [
+     11,
+     20
+    ]
+   ],
+   "iframes": [],
+   "name": "a027_033040",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033050": {
+   "active": [
+    [
+     12,
+     20
+    ]
+   ],
+   "iframes": [],
+   "name": "a027_033050",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033060": {
+   "active": [
+    [
+     0,
+     10
+    ],
+    [
+     10,
+     20
+    ],
+    [
+     20,
+     30
+    ],
+    [
+     30,
+     40
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Jumping R1 Hangtime",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033070": {
+   "active": [
+    [
+     10,
+     14
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Jumping R1 Landing",
+   "windows": {
+    "attack": [
+     [
+      23,
+      61
+     ]
+    ],
+    "block": [
+     [
+      26,
+      61
+     ]
+    ],
+    "dodge": [
+     [
+      23,
+      61
+     ]
+    ],
+    "move": [
+     [
+      29,
+      61
+     ]
+    ]
+   }
+  },
+  "27033071": {
+   "active": [],
+   "iframes": [],
+   "name": "2h Attack Landing Light",
+   "windows": {
+    "attack": [
+     [
+      10,
+      49
+     ]
+    ],
+    "block": [
+     [
+      13,
+      49
+     ]
+    ],
+    "dodge": [
+     [
+      10,
+      49
+     ]
+    ],
+    "move": [
+     [
+      16,
+      49
+     ]
+    ]
+   }
+  },
+  "27033072": {
+   "active": [],
+   "iframes": [],
+   "name": "2h Attack Landing Medium",
+   "windows": {
+    "attack": [
+     [
+      27,
+      67
+     ]
+    ],
+    "block": [
+     [
+      30,
+      67
+     ]
+    ],
+    "dodge": [
+     [
+      27,
+      67
+     ]
+    ],
+    "move": [
+     [
+      33,
+      67
+     ]
+    ]
+   }
+  },
+  "27033081": {
+   "active": [],
+   "iframes": [],
+   "name": "2h Attack Landing Recovery",
+   "windows": {
+    "attack": [
+     [
+      10,
+      34
+     ]
+    ],
+    "block": [
+     [
+      13,
+      34
+     ]
+    ],
+    "dodge": [
+     [
+      10,
+      34
+     ]
+    ],
+    "move": [
+     [
+      16,
+      34
+     ]
+    ]
+   }
+  },
+  "27033082": {
+   "active": [],
+   "iframes": [],
+   "name": "2h Attack Landing Heavy",
+   "windows": {
+    "attack": [
+     [
+      27,
+      49
+     ]
+    ],
+    "block": [
+     [
+      30,
+      49
+     ]
+    ],
+    "dodge": [
+     [
+      27,
+      49
+     ]
+    ],
+    "move": [
+     [
+      33,
+      49
+     ]
+    ]
+   }
+  },
+  "27033230": {
+   "active": [
+    [
+     15,
+     31
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Jumping R2",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033240": {
+   "active": [
+    [
+     15,
+     31
+    ]
+   ],
+   "iframes": [],
+   "name": "a027_033240",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033250": {
+   "active": [
+    [
+     15,
+     31
+    ]
+   ],
+   "iframes": [],
+   "name": "a027_033250",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033260": {
+   "active": [
+    [
+     0,
+     10
+    ],
+    [
+     10,
+     20
+    ],
+    [
+     20,
+     30
+    ],
+    [
+     30,
+     40
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Jumping R2 Hangtime",
+   "windows": {
+    "attack": [],
+    "block": [],
+    "dodge": [],
+    "move": []
+   }
+  },
+  "27033270": {
+   "active": [
+    [
+     14,
+     17
+    ]
+   ],
+   "iframes": [],
+   "name": "2h Jumping R2 Landing",
+   "windows": {
+    "attack": [
+     [
+      37,
+      79
+     ]
+    ],
+    "block": [
+     [
+      37,
+      79
+     ]
+    ],
+    "dodge": [
+     [
+      31,
+      79
+     ]
+    ],
+    "move": [
+     [
+      39,
+      79
+     ]
+    ]
+   }
+  },
+  "27033271": {
+   "active": [],
+   "iframes": [],
+   "name": "a027_033271",
+   "windows": {
+    "attack": [
+     [
+      19,
+      62
+     ]
+    ],
+    "block": [
+     [
+      19,
+      62
+     ]
+    ],
+    "dodge": [
+     [
+      15,
+      62
+     ]
+    ],
+    "move": [
+     [
+      21,
+      62
+     ]
+    ]
+   }
+  },
+  "27033272": {
+   "active": [],
+   "iframes": [],
+   "name": "a027_033272",
+   "windows": {
+    "attack": [
+     [
+      34,
+      80
+     ]
+    ],
+    "block": [
+     [
+      34,
+      80
+     ]
+    ],
+    "dodge": [
+     [
+      34,
+      80
+     ]
+    ],
+    "move": [
+     [
+      36,
+      80
+     ]
+    ]
+   }
+  },
+  "27033281": {
+   "active": [],
+   "iframes": [],
+   "name": "a027_033281",
+   "windows": {
+    "attack": [
+     [
+      19,
+      78
+     ]
+    ],
+    "block": [
+     [
+      19,
+      78
+     ]
+    ],
+    "dodge": [
+     [
+      15,
+      78
+     ]
+    ],
+    "move": [
+     [
+      21,
+      78
+     ]
+    ]
+   }
+  },
+  "27033282": {
+   "active": [],
+   "iframes": [],
+   "name": "a027_033282",
+   "windows": {
+    "attack": [
+     [
+      34,
+      76
+     ]
+    ],
+    "block": [
+     [
+      34,
+      76
+     ]
+    ],
+    "dodge": [
+     [
+      34,
+      76
+     ]
+    ],
+    "move": [
+     [
+      36,
+      76
+     ]
+    ]
+   }
+  },
+  "27110": {
+   "active": [],
+   "iframes": [
+    [
+     0,
+     13
+    ],
+    [
+     13,
+     16
+    ]
+   ],
+   "name": "Medium Roll (Forward)",
+   "windows": {
+    "attack": [
+     [
+      20,
+      60
+     ]
+    ],
+    "block": [
+     [
+      25,
+      60
+     ]
+    ],
+    "dodge": [
+     [
+      21,
+      60
+     ]
+    ],
+    "move": [
+     [
+      22,
+      60
+     ]
+    ]
+   }
+  },
+  "27111": {
+   "active": [],
+   "iframes": [
+    [
+     0,
+     13
+    ],
+    [
+     13,
+     16
+    ]
+   ],
+   "name": "Medium Roll (Backward)",
+   "windows": {
+    "attack": [
+     [
+      20,
+      60
+     ]
+    ],
+    "block": [
+     [
+      25,
+      60
+     ]
+    ],
+    "dodge": [
+     [
+      21,
+      60
+     ]
+    ],
+    "move": [
+     [
+      22,
+      60
+     ]
+    ]
+   }
+  },
+  "27112": {
+   "active": [],
+   "iframes": [
+    [
+     0,
+     13
+    ],
+    [
+     13,
+     16
+    ]
+   ],
+   "name": "Medium Roll (Left)",
+   "windows": {
+    "attack": [
+     [
+      20,
+      60
+     ]
+    ],
+    "block": [
+     [
+      25,
+      60
+     ]
+    ],
+    "dodge": [
+     [
+      21,
+      60
+     ]
+    ],
+    "move": [
+     [
+      22,
+      60
+     ]
+    ]
+   }
+  },
+  "27113": {
+   "active": [],
+   "iframes": [
+    [
+     0,
+     13
+    ],
+    [
+     13,
+     16
+    ]
+   ],
+   "name": "Medium Roll (Right)",
+   "windows": {
+    "attack": [
+     [
+      20,
+      60
+     ]
+    ],
+    "block": [
+     [
+      25,
+      60
+     ]
+    ],
+    "dodge": [
+     [
+      21,
+      60
+     ]
+    ],
+    "move": [
+     [
+      22,
+      60
+     ]
+    ]
+   }
+  },
+  "5000": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 8",
+   "windows": {
+    "attack": [
+     [
+      7,
+      25
+     ]
+    ],
+    "block": [
+     [
+      10,
+      25
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      25
+     ]
+    ],
+    "move": [
+     [
+      11,
+      25
+     ]
+    ]
+   }
+  },
+  "5001": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 8",
+   "windows": {
+    "attack": [
+     [
+      7,
+      25
+     ]
+    ],
+    "block": [
+     [
+      10,
+      25
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      25
+     ]
+    ],
+    "move": [
+     [
+      11,
+      25
+     ]
+    ]
+   }
+  },
+  "5002": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 8",
+   "windows": {
+    "attack": [
+     [
+      7,
+      25
+     ]
+    ],
+    "block": [
+     [
+      10,
+      25
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      25
+     ]
+    ],
+    "move": [
+     [
+      11,
+      25
+     ]
+    ]
+   }
+  },
+  "5100": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5101": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5102": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5103": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5104": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5110": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5111": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5112": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5113": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5114": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5120": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5121": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5122": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5123": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5124": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5130": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5131": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5132": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5133": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5134": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 1",
+   "windows": {
+    "attack": [
+     [
+      7,
+      36
+     ]
+    ],
+    "block": [
+     [
+      10,
+      36
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      36
+     ]
+    ],
+    "move": [
+     [
+      15,
+      36
+     ]
+    ]
+   }
+  },
+  "5200": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5201": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5202": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5203": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5204": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5210": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5211": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5212": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5213": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5214": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5220": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5221": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5222": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5223": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5224": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5230": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5231": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5232": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5233": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5234": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 2",
+   "windows": {
+    "attack": [
+     [
+      24,
+      69
+     ]
+    ],
+    "block": [
+     [
+      25,
+      69
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      69
+     ]
+    ],
+    "move": [
+     [
+      28,
+      69
+     ]
+    ]
+   }
+  },
+  "5300": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5301": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5302": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5303": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5304": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5310": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5311": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5312": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5313": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5314": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5320": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5321": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5322": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5323": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5324": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5330": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5331": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5332": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5333": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5334": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      30,
+      68
+     ]
+    ],
+    "block": [
+     [
+      35,
+      68
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      68
+     ]
+    ],
+    "move": [
+     [
+      37,
+      68
+     ]
+    ]
+   }
+  },
+  "5350": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      40,
+      76
+     ]
+    ],
+    "block": [
+     [
+      41,
+      76
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      76
+     ]
+    ],
+    "move": [
+     [
+      57,
+      76
+     ]
+    ]
+   }
+  },
+  "5351": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      40,
+      75
+     ]
+    ],
+    "block": [
+     [
+      41,
+      75
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      75
+     ]
+    ],
+    "move": [
+     [
+      57,
+      75
+     ]
+    ]
+   }
+  },
+  "5352": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      40,
+      76
+     ]
+    ],
+    "block": [
+     [
+      41,
+      76
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      76
+     ]
+    ],
+    "move": [
+     [
+      57,
+      76
+     ]
+    ]
+   }
+  },
+  "5353": {
+   "active": [],
+   "iframes": [],
+   "name": "DamageLevel 3",
+   "windows": {
+    "attack": [
+     [
+      40,
+      75
+     ]
+    ],
+    "block": [
+     [
+      41,
+      75
+     ]
+    ],
+    "dodge": [
+     [
+      0,
+      75
+     ]
+    ],
+    "move": [
+     [
+      57,
+      75
+     ]
+    ]
+   }
+  }
+ },
+ "schema": 1,
+ "source": "data/frame_data/1.17/catalog.json.gz"
+}
