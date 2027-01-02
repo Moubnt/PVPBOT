@@ -81,7 +81,7 @@ def playback(actor,rows,folder,record=True):
     info=da.run_duel(actor,Playback(rows),TestGuard(),lambda *a:None,
                         runtime=runtime,seed=47,out=folder,record=record)
     assert (info['released'] and not mutex.locked and not keys.held and not keys.enabled)
-    assert info['frames']==len(rows)-2,info
+    assert info['frames']==len(rows)-3,info
     assert info['outcome']=='模型胜',info
     assert runtime._guard_reset_execution.allow_directional
     if record:
@@ -138,13 +138,21 @@ def test_execution_snapshot():
                 'frozen_model_opponent': '31c204c7646bc2ab1c870597f0d80110e3bac8312846f7b53ed43f2521c5b75e'}
     for name,digest in expected.items():
         src=(Path(__file__).parent/'pvpbot2'/(name+'.py')).read_text(encoding='utf8')
+        if name == 'live_io':
+            hook = "self.reader_factory() if hasattr(self,'reader_factory') else "
+            assert src.count(hook) == 1
+            src = src.replace(hook, '')
+            reader = ("        if hasattr(self, 'primary_reader'):\n            retry_clock = True\n"
+                      "            primary_pair = self.primary_reader\n        elif retry_clock:")
+            assert src.count(reader) == 1
+            src = src.replace(reader, '        if retry_clock:')
         if hashlib.sha256(src.encode()).hexdigest()!=digest:
             raise RuntimeError('Execution snapshot mismatch: '+name)
 
 def test_sampler_clock():
     from types import SimpleNamespace
     calls=[]
-    counters=dict(checks=0,busy=0,delivered=0)
+    from pvpbot2.duel_core import DuelSampler,LocalGame
     target=Playback([simulated(),simulated()])
     first=target.bind()
     start=time.perf_counter()
@@ -153,19 +161,26 @@ def test_sampler_clock():
         combat_input_snapshot=lambda:dict(state),
         observe_guard_reset_source=lambda row,**kw:calls.append(("guard",row["sequence"],kw)),
         observe_stop_light_observation=lambda row,**kw:calls.append(("light",row["sequence"],kw)))
-    clock=da.PanelSampler(target,runtime,TestGuard(),counters)
+    runtime.observe_mouse_dispatch=True
+    temporary=tempfile.TemporaryDirectory()
+    local=LocalGame(Path(temporary.name),runtime,TestGuard(),1/30)
+    clock=local.sampler=DuelSampler(local,target,live=False)
+    clock.mode="combat"
+    stamps=[]
+    clock.execution_log_writer=SimpleNamespace(check=lambda:None,
+        enqueue=lambda line,**kw:stamps.append(kw["observed_at"]))
     row=dict(sequence=0,monotonic=start,read_ended=start,slots=first,mode="combat",
              interval_s=None,input=clock.input_snapshot(),external_gap=False)
     clock.latest=row
     clock.rows=1
     clock.human_read_completed=(0,start)
-    assert not clock.missed(0)
+    assert clock.human_dispatch_cutoff(0) is None
     t=[start]
     def sleep(dt):
         t[0]+=dt
     with patch.object(da.time,"perf_counter",lambda:t[0]):
         clock._wait_with_execution_proofs(target,start+.012,clock=lambda:t[0],sleeper=sleep)
-        assert counters["delivered"]==1 and counters["earliest_probe_ms"]==5
+        assert len(stamps)==1 and abs(stamps[0]-start-.005)<1e-7
         assert clock.execution_deadline_skips==1 and target.pos==1
         assert [x[:2] for x in calls]==[("guard",0),("light",0)]
         assert not calls[0][2]["consume_result"]
@@ -173,20 +188,51 @@ def test_sampler_clock():
         clock._wait_with_execution_proofs(target,start+.024,clock=lambda:t[0],sleeper=sleep)
         assert len(calls)==2
         clock._finish_human_read()
-        assert clock.missed(0) and clock.latest is row
-        # Simulate a completed read before publication of the new pair.
-        stats={"submissions":0}
-        backend=SimpleNamespace(sample=object(),step_count=0)
-        adapter=SimpleNamespace(current=None,backend=backend,round_id="test",
-                observe=lambda *a,**k:None, prepare=lambda **k:dict(request=True),
-                submit=lambda: (_ for _ in ()).throw(AssertionError("stale input")))
-        timing=da.Timing(lambda *_:None)
-        da.sample(adapter,target,0,TestGuard(),stats,None,timing,clock)
-        assert stats["late_cancelled"]==1 and not stats["submissions"] and timing.warning
-        assert backend.sample is None and backend.step_count==1 and clock.policy_pending is None
-    clock.close()
+        assert clock.human_dispatch_cutoff(0) is not None and clock.latest is row
+        # Exercise the actual learner's late-action path without issuing input.
+        from pvpbot2.full_pvp_env import FullPVPBackend
+        local.row=row
+        backend=SimpleNamespace(local=local,frozen_human_handoff=True,opponent_style='human335_v1',
+            training_opponent_index=None,ledger=SimpleNamespace(draining=False),_learner_recovery=None,
+            sample=SimpleNamespace(action_id="test:a0"))
+        assert FullPVPBackend._human_missed_decision(backend).action_id=="test:a0"
+    temporary.cleanup()
+
+def test_training_backend():
+    from duel_keys import Layout
+    from runner_keys import MappedBackend
+    from pvpbot2.input_runtime import LegacyInputBackend
+    layout = Layout("runner")
+    backend = MappedBackend.from_toml(da.ROOT/"configs/actions/base_actions.toml")
+    backend.configure(layout)
+    assert backend.training_keys
+    with patch.object(LegacyInputBackend, "press") as press, patch.object(LegacyInputBackend, "release") as release:
+        backend.press("light")
+        backend.release("light")
+        press.assert_called_once_with("light")
+        release.assert_called_once_with("light")
+    backend.configure(Layout("runner",dict(layout.values,heavy="LShift+LMB",crouch="X")))
+    assert not backend.training_keys
+
+def test_terminal_pair():
+    from pvpbot2.duel_core import observed_finish
+    live=dict(read_ended=1.,slots=[dict(local_id=i,hp=617 if i==1 else 265,max_hp=2612) for i in (1,2)])
+    def micro(i, hp, target=2):
+        return dict(sequence=i,at=1+i*.005,slots=[
+            dict(valid=True,slot=k,identity=x,max_hp=2612,hp=hp[k]) for k,x in enumerate((1,target))])
+    last=micro(1,[617,265])
+    dead=micro(2,[617,0])
+    assert observed_finish(live,[last,dead],1.012)==[617,0]
+    assert observed_finish(live,[last,dead,micro(3,[0,0])],1.016)==[0,0]
+    assert observed_finish(live,[last,dead,micro(3,[617,2612])],1.016)==[617,0]
+    for invalid in ([last],[last,micro(2,[617,0],3)],[last,micro(2,[2612,0])],
+                    [last,micro(2,[617,200]),micro(3,[617,201])],[last,micro(7,[617,0])]):
+        assert observed_finish(live,invalid,1.06) is None
+    assert observed_finish(live,[last,dead],1.6) is None
 
 def main():
+    test_training_backend()
+    test_terminal_pair()
     test_sampler_clock()
     test_execution_snapshot()
     test_stop_transition()

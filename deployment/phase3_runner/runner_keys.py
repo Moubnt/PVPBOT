@@ -1,5 +1,5 @@
 """Map the final output edge only. The scheduler still sees training-time action names."""
-from duel_keys import LOGICAL, VK, MOUSE
+from duel_keys import LOGICAL, VK, MOUSE, defaults
 from pvpbot2.input_runtime import LegacyInputBackend
 
 def physical(name):
@@ -12,9 +12,12 @@ def physical(name):
     if name in MOUSE:
         return getattr(mouse.Button,{1:"left",2:"right",4:"middle",5:"x1",6:"x2"}[VK[name]])
     special={"↑":"up","↓":"down","←":"left","→":"right","Ctrl":"ctrl","Alt":"alt",
+             "LShift":"shift_l","RShift":"shift_r","LCtrl":"ctrl_l","RCtrl":"ctrl_r",
+             "LAlt":"alt_l","RAlt":"alt_r",
              "Insert":"insert","Delete":"delete","Home":"home","End":"end",
              "PageUp":"page_up","PageDown":"page_down","Tab":"tab","Backspace":"backspace"}
     if name in special:return getattr(keyboard.Key,special[name])
+    if name=="Num/":return keyboard.KeyCode._from_ext(VK[name])
     return keyboard.KeyCode.from_vk(VK[name])
 
 class MappedBackend(LegacyInputBackend):
@@ -22,11 +25,21 @@ class MappedBackend(LegacyInputBackend):
         self.routes={k:layout.bindings[v][0] for k,v in LOGICAL.items()}
         self.physical={s:convert(s) for seq in self.routes.values() for s in seq}
         self.owners={s:set() for s in self.physical}
+        # The training layout goes straight to the original physical backend.
+        # Assignments to the panel hotkeys do not affect the combat routes.
+        stock = defaults('runner')
+        self.training_keys = (convert is physical and all(
+            layout.values[v] == stock[v] for v in LOGICAL.values()))
+        if self.training_keys:
+            from pvpbot.input.action_executor import LOGICAL_KEYS
+            self.physical = {route[0]:LOGICAL_KEYS[k] for k,route in self.routes.items()}
 
     def check_live(self):
         """GuardedKeys checks lock and focus again before the second half of a chord."""
 
     def press(self,key):
+        if self.training_keys:
+            return super().press(key)
         e=self.executor
         with e._input_lock:
             if key in e.held_logical:return
@@ -53,6 +66,8 @@ class MappedBackend(LegacyInputBackend):
                 raise
 
     def release(self,key):
+        if self.training_keys:
+            return super().release(key)
         e=self.executor
         with e._input_lock:
             for name in reversed(self.routes[key]):
@@ -70,6 +85,10 @@ class MappedBackend(LegacyInputBackend):
         with self.executor._input_lock:
             for name,button in reversed(list(self.physical.items())):
                 try:
+                    if self.training_keys:
+                        logical = next(k for k, route in self.routes.items() if route[0] == name)
+                        super().release(logical)
+                        continue
                     self.executor._release(button)
                 except Exception:
                     errors.append(name)

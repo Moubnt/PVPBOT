@@ -326,13 +326,16 @@ class LiveSampler:
         from pvpbot.memory.elden_ring import EldenRingMemoryReader
         retry_clock = (self.output.name=='learner' and
                        os.environ.get('PVPBOT2_PRIMARY_CLOCK_RETRY')=='1')
-        if retry_clock:
+        if hasattr(self, 'primary_reader'):
+            retry_clock = True
+            primary_pair = self.primary_reader
+        elif retry_clock:
             from .primary_clock import primary_pair
         reader=None
         try:
             self.log_writer.start()
             if self.execution_log_writer:self.execution_log_writer.start()
-            reader=EldenRingMemoryReader(trusted_initial_full_slots=())
+            reader=self.reader_factory() if hasattr(self,'reader_factory') else EldenRingMemoryReader(trusted_initial_full_slots=())
             reader.configure_policy_signal_slots(0,1)
             reader.configure_action_modifier_signal_slots(0,1)
             reader.configure_roll_iframe_signal_slots(0,1)

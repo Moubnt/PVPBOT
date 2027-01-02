@@ -12,6 +12,7 @@ def digest(f):
     with f.open('rb') as io:return hashlib.file_digest(io,'sha256').hexdigest()
 
 def files(src):
+    yield 'scripts/hp_micro_worker.py',src/'scripts/hp_micro_worker.py'
     for folder in ('configs','data','pvpbot','pvpbot2'):
         for f in sorted((src/folder).rglob('*')):
             if f.is_file() and f.suffix in ('.py','.json','.toml','.gz') and 'local' not in f.parts:

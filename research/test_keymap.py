@@ -10,7 +10,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"research"))
 import session_review as review
-from duel_data import Record, save_local, export_session, read_local, header
+from duel_data import Record, save_local, export_session, read_local, header, preview_stats
 from duel_session import Game, End, duel_keys as keys
 sys.path.insert(0,str(ROOT/"deployment"/"phase3_runner"))
 import os
@@ -53,11 +53,28 @@ class KeyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):keys.read_layout(tmp,"runner" if role=="player" else "player")
                 Path(tmp,"keybindings.json").write_text("{","utf8")
                 with self.assertRaises(ValueError):keys.read_layout(tmp,role)
+    def test_english_editor_roundtrip(self):
+        import ui_language as ui
+        self.addCleanup(setattr,ui,"english",ui.english)
+        ui.english=True
+        for role in ("runner","player"):
+            for name in keys.VK:
+                values=keys.defaults(role)
+                values["jump"]=name
+                try:layout=keys.Layout(role,values)
+                except ValueError:continue  # Already assigned, or reserved system shortcut.
+                fields={k:ui.T(v) for k,v in layout.values.items()}
+                self.assertNotRegex(str(fields),r"[\u3400-\u9fff]")
+                self.assertEqual(keys.Layout(role,fields).values,layout.values)
+        text=dict(preset("player"),heavy="←|Shift+鼠标左键")
+        self.assertEqual(keys.Layout("player",{k:ui.T(v) for k,v in text.items()}).values,text)
     def test_invalid(self):
         for patch in [dict(left="W"),dict(heavy="F10"),dict(stop="F11"),dict(map="S"),
                       dict(light="Ctrl+W"),dict(light="Ctrl+Space"),dict(heavy="Alt+J"),
                       dict(light=""),dict(heavy="W+L"),dict(skill="Alt+F4"),dict(jump="Esc"),
-                      dict(skill="Shift+RMB",crouch="Shift"),dict(start="A")]:
+                      dict(skill="Shift+RMB",crouch="Shift"),dict(start="A"),
+                      dict(heavy="LShift+LMB"),dict(crouch="LShift",heavy="Shift+LMB"),
+                      dict(skill="RAlt+F4"),dict(light="LCtrl+Tab")]:
             with self.assertRaises(ValueError):keys.Layout("player",dict(keys.defaults("player"),**patch))
     def test_legacy_and_remap(self):
         old=keys.Layout("runner")
@@ -77,6 +94,14 @@ class KeyTests(unittest.TestCase):
                 self.assertEqual(bot.executor.out[len(parts):],[("up",k) for k in reversed(parts)])
                 self.assertFalse(bot.held)
                 bot.executor.out.clear()
+    def test_movement_prefix_shadow(self):
+        # Holding this sprint chord would silently turn light into heavy.
+        for field in ("forward","sprint_roll"):
+            options=preset("runner")
+            options[field]="Shift+U"
+            with self.assertRaises(ValueError):keys.Layout("runner",options)
+            options[field]="U"
+            self.assertEqual(keys.Layout("runner",options).values[field],"U")
     @unittest.skipUnless(sys.platform=="win32","Windows virtual key encoding")
     def test_shift_keeps_physical_keys(self):
         from pynput import keyboard
@@ -96,6 +121,68 @@ class KeyTests(unittest.TestCase):
                     param=controller._resolve(physical(name))._parameters(down)
                     self.assertEqual(param["wVk"],keys.VK[name])
                     self.assertFalse(param["dwFlags"] & 4)
+        for name in (*keys.SIDES,"Num/"):
+            for down in (True,False):
+                param=controller._resolve(physical(name))._parameters(down)
+                self.assertEqual(param["wVk"],keys.VK[name])
+                self.assertEqual(bool(param["dwFlags"]&1),name in ("RCtrl","RAlt","Num/"))
+
+    def test_sided_modifiers(self):
+        for role in ("runner","player"):
+            options=dict(keys.defaults(role),heavy="左Shift+LMB",skill="Left Shift+RMB",
+                         crouch="Right Shift",jump="Num+",sprint_roll="Mouse5",back="Mouse4")
+            layout=keys.Layout(role,options)
+            self.assertEqual(layout.values["jump"],"NumAdd")
+            self.assertEqual(layout.actions(lambda k:0x8000 if k in (1,2,5,6,160) else 0),
+                             ["back","sprint_roll","heavy","skill","modifier"])
+            self.assertEqual(layout.actions(lambda k:0x8000 if k in (1,2,161) else 0),
+                             ["crouch","light","guard"])
+            if role=="runner":
+                bot=model(layout)
+                for name in ("crouch","heavy","jump","space","s"):bot.press(name)
+                self.assertEqual(bot.executor.out,[("down",key) for key in
+                                 ("RShift","LShift","鼠标左键","NumAdd","鼠标侧键2","鼠标侧键1")])
+                bot.disable()
+                self.assertFalse(bot.enabled or bot.held or any(bot.owners.values()))
+
+    def test_modifier_edges_in_export(self):
+        slot=dict(hp=900,max_hp=1000,stamina=80,max_stamina=100,valid=True,
+                  animation_clock_observed=True,animation_internal_id=20,
+                  facing_x=1.,facing_z=0.,animation_elapsed_seconds=.2,
+                  position_x=0.,position_z=0.)
+        layout=keys.Layout("player",dict(preset("player"),heavy="←|Shift+LMB"))
+        held=set()
+        g=game(layout,held)
+        rec=Record("CHORDS01",1)
+        # Light first, modifier late. Then Shift+LMB with Shift released first.
+        # Finally use the alternate dedicated heavy key. Each edge must survive export.
+        polls=[((),[]),((1,),["light"]),((1,16),["light","modifier"]),((16,),["modifier"]),
+               ((16,1),["heavy","modifier"]),((1,),["heavy"]),((),[]),((37,),["heavy"]),
+               ((),[]),((5,),["guard"]),((5,16),["guard","modifier"]),((),[])]
+        for i,(down,expected) in enumerate(polls):
+            t=i*8333
+            if i%4==0:rec.frame(t,500,[slot,dict(slot,hp=900-i*50,position_z=2.)])
+            held.clear()
+            held.update(down)
+            actions=g.actions()
+            self.assertEqual(actions,expected)
+            rec.poll(t+800,actions)
+        rec.frame(100000,500,[slot,dict(slot,hp=300)])
+        rows=rec.finish(101000,"ended",[900,0])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=export_session([save_local(rows,Path(tmp)/"local")],tmp)
+            saved,=review.sessions(path)
+        self.assertEqual(saved,rows)
+        self.assertEqual([(row["t_us"],row["held"]) for row in saved if row["kind"]=="intent"],
+                         [(i*8333+800,actions) for i,(_,actions) in enumerate(polls)])
+        self.assertEqual(preview_stats(saved),dict(first=[900,900],last=[900,300],terminal=[900,0],
+                         timed=4,presses=dict(light=1,heavy=2,guard=1)))
+        status,samples=review.analysis(saved)
+        self.assertEqual(status["samples"],3)
+        self.assertEqual(status["terminal_hp"],[900,0])
+        actual={r["t_us"]:r["held"] for s in samples for r in s["intents"]}
+        for i,(_,actions) in enumerate(polls):
+            self.assertEqual(actual[i*8333+800],[action for action in actions if action!="modifier"])
 
     def test_shared_and_interrupt(self):
         bot=model(keys.Layout("runner",preset("runner")))

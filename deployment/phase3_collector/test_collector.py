@@ -368,6 +368,21 @@ class CollectorChecks(unittest.TestCase):
         self.assertEqual(g.target.source_slot,2)
         rec.poll(2000,["forward"])
         g._checked(check_only=True)
+        # Lifting the modifier first may not create a second attack. Conversely,
+        # a fresh segment must not inherit ownership of a held mouse button.
+        from types import SimpleNamespace
+        keys=duel_session.duel_keys
+        g.layout=keys.Layout("player",dict(keys.defaults("player"),crouch="X",heavy="Shift+LMB"))
+        held={1,16}
+        g.ui=SimpleNamespace(GetAsyncKeyState=lambda key:-32768 if key in held else 0)
+        self.assertEqual(g.actions(),["heavy","modifier"])
+        held.remove(16)
+        self.assertEqual(g.actions(),["heavy"])
+        g.reader=memory
+        g.menu_pause=False
+        g.attach()
+        g.observe(True)
+        self.assertEqual(g.actions(),["light"])
         memory.hp=0
         with self.assertRaises(End)as event:g.observe(False)
         self.assertEqual(event.exception.reason,"ended")

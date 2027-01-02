@@ -95,6 +95,7 @@ class Game:
             self.menu_pause=False
         self.guard()
         self.target=DuelTarget(self.reader)
+        self._input_owners={}
 
     def _checked(self,first=False,check_only=False):
         from pvpbot2.duel_target import DuelTargetError
@@ -142,7 +143,10 @@ class Game:
         # Configured combat controls only, limited to an already bound and locked live pair.
         if self.target is None or self.target.source_slot is None:raise End("not_ready")
         self._checked(check_only=True)
-        intents=self.layout.actions(self.ui.GetAsyncKeyState)
+        if getattr(self,"_input_layout",None) is not self.layout:
+            self._input_layout=self.layout
+            self._input_owners={}
+        intents=self.layout.actions(self.ui.GetAsyncKeyState,self._input_owners)
         self.guard()
         return intents
 

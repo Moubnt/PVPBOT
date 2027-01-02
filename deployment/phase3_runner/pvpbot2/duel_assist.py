@@ -10,10 +10,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import secrets
 import time
-import threading
-from .live_io import LiveSampler, validate_sampling_period
 import uuid
 
 from .duel_target import DuelTarget, DuelTargetError
@@ -107,7 +104,7 @@ def live_runtime(adapter, guard, target):
     keys.configure(guard.layout)
     keys.guard = guard
     keys.target = target
-    return InputRuntime(keys, full_tactics=True, retap_gap_s=.020,
+    return InputRuntime(keys, full_tactics=True, retap_gap_s=.020, heartbeat_timeout_s=.75,
                         resource_tactics=bool(adapter.backend.full_tactic_manager.resource_tactics),
                         lease_status=guard.lease)
 
@@ -132,34 +129,6 @@ def current_game_pid():
         if psutil.Process(pid).name().casefold() == "eldenring.exe":
             return pid
     raise Stopped("请切回游戏，锁定玩家后按 F11")
-
-
-def check_spacing(adapter, slots, end, seq, stats):
-    """Only bridge isolated scheduler jitter using a fresh, history-free pair.
-
-    This runs solely in the one-shot player, with no training transitions.
-    Identity, monotonic raw stamps and both actors' health are checked again.
-    Never replay a skipped decision or carry velocity across a missing frame.
-    """
-    prev = getattr(adapter, "current", None)
-    if prev is None:
-        return
-    gap = end - prev.sampled_at
-    stats["max_interval_ms"] = max(stats.get("max_interval_ms", 0), round(gap * 1000, 3))
-    if gap <= 0 or gap > .075:
-        raise Stopped("观察时间不连续")
-    observer = adapter.backend.observer
-    if gap <= observer.config.max_gap_s:
-        return
-    if (seq - stats.get("last_jitter_frame", -30) < 30
-            or tuple(s["local_id"] for s in slots) != adapter.identities
-            or not all(s.get("valid") and s["hp"] > 0 and
-                       prev.sampled_at < s["sample_started"] <= s["sample_ended"] <= end
-                       for s in slots)):
-        raise Stopped("观察连续迟到或数据不完整")
-    observer.reset("standalone_duel_fresh_pair_after_jitter")
-    stats["last_jitter_frame"] = seq
-    stats["history_restarts"] = stats.get("history_restarts", 0) + 1
 
 
 class Timing:
@@ -214,202 +183,8 @@ class Timing:
                     warned=self.warning,cpu_warning=self.cpu_warning,loop_warning=self.loop_warning)
 
 
-class _ProofStats:
-    """Consume the sampler's auxiliary journal in memory, keeping only timing counters."""
-    def __init__(self, guard, counters):
-        self.guard, self.counters = guard, counters
-
-    def check(self):
-        self.guard.check()
-
-    def enqueue(self, _encoded, *, sequence, observed_at):
-        self.counters["reads"] = sequence + 1
-
-
-class PanelSampler(LiveSampler):
-    """Use the frozen human-duel clock with a bound target and no raw training journal.
-
-    A single sampler owns primary and execution reads. The policy worker consumes
-    each published primary once. Keep the learner's cutoff at read completion,
-    before snapshotting keys and before handing the next primary to the worker.
-    """
-    def __init__(self, target, runtime, guard, counters):
-        # The standalone app has neither a training output directory nor HP
-        # micro-sampling. Do not create the learner's raw sample/log writers.
-        self.runtime, self.guard, self.target = runtime, guard, target
-        self.counters = counters
-        self.latest = self.error = self.thread = self.human_read_completed = None
-        self.condition = threading.Condition()
-        self.stop_event = threading.Event()
-        self.rows = self.execution_rows = 0
-        self.mode = "combat"
-        self.period_s, self.max_gap_s = validate_sampling_period(PERIOD)
-        self.execution_period_s, self.execution_read_budget_s = .005, .002
-        self.execution_deadline_skips = self.execution_deadline_overruns = 0
-        self.track_human_dispatch = self.human_handoff = True
-        self.policy_claimed = self.policy_pending = None
-        self.execution_log_writer = _ProofStats(guard, counters)
-
-    def input_snapshot(self):
-        state = self.runtime.combat_input_snapshot()
-        self.guard.check()
-        if not state["enabled"] or state["fault_reason"]:
-            raise Stopped("控制权已释放")
-        state.update(control_owner="policy", maintenance_held=[])
-        return state
-
-    def execution_pending(self):
-        self.counters["checks"] += 1
-        pending = self.runtime.try_execution_pending()
-        if pending is None:
-            self.counters["busy"] += 1
-        return pending
-
-    def _read_slots(self, reader):
-        # The auxiliary path must not enter primary clock retries.
-        return reader.read_execution()
-
-    def execution_observer(self, row):
-        self.guard.check()
-        if time.perf_counter() - self.latest["monotonic"] > .075:
-            raise Stopped("执行观察已过期，已停止")
-        if row["input"].get("dispatch_in_flight") or self.stop_event.is_set():
-            return
-        self.runtime.observe_guard_reset_source(row, control_available=True, consume_result=False)
-        self.runtime.observe_stop_light_observation(row, control_available=True)
-        self.counters["delivered"] += 1
-        lag = (row["monotonic"] - row["policy_read_ended"]) * 1000
-        self.counters["earliest_probe_ms"] = min(self.counters.get("earliest_probe_ms", 1e6), round(lag, 3))
-
-    def _run(self):
-        previous = None
-        deadline = time.perf_counter()
-        try:
-            while not self.stop_event.is_set():
-                handoff = self._handoff(previous, deadline)
-                if self.stop_event.is_set():
-                    return
-                self.guard.check()
-                started = time.perf_counter()
-                slots = self.target.read()
-                ended = self._finish_human_read()
-                self.execution_read_budget_s = max(.002, self.execution_read_budget_s*.75, (ended-started)*1.25)
-                state = self.input_snapshot()
-                interval = None if previous is None else started-previous
-                if time.perf_counter()-started > .075 or (interval is not None and interval > .100):
-                    raise Stopped("读取中断，已停止")
-                row = dict(sequence=self.rows, monotonic=started, read_ended=ended,
-                           wall_time=time.time(), slots=slots, input=state, mode=self.mode,
-                           external_gap=False, interval_s=interval, human_policy_handoff_s=handoff,
-                           deadline_lateness_s=max(0., started-deadline),
-                           missed_slots=0 if interval is None else max(0, round(interval/PERIOD)-1))
-                with self.condition:
-                    self.latest = row
-                    self.rows += 1
-                    self.condition.notify_all()
-                previous = started
-                deadline = self._next_deadline(deadline, started, time.perf_counter(), row)
-                self._wait_with_execution_proofs(self.target, deadline)
-        except BaseException as exc:
-            with self.condition:
-                self.error = exc
-                self.stop_event.set()
-                self.condition.notify_all()
-
-    def start(self):
-        self.thread = threading.Thread(target=self._run, name="fixed_game_sampler", daemon=True)
-        self.thread.start()
-
-    def take(self, seq):
-        with self.condition:
-            if not self.condition.wait_for(lambda: self.error or self.rows > seq, timeout=.25):
-                raise Stopped("读取中断，已停止")
-            if self.error:
-                raise self.error
-            if self.latest["sequence"] != seq:
-                raise Stopped("观察时间不连续")
-            self.policy_pending = self.policy_claimed = seq
-            return self.latest
-
-    def missed(self, seq):
-        with self.condition:
-            if self.error:
-                raise self.error
-            return self.human_dispatch_cutoff(seq) is not None
-
-    def close(self):
-        self.stop_event.set()
-        if self.thread is not None and self.thread.ident is not None:
-            self.thread.join(timeout=1)
-            if self.thread.is_alive():
-                raise ReleaseFailure("采样线程未结束，请关闭面板")
-        self.counters.update(read_budget=self.execution_read_budget_s,
-                             deadline_skips=self.execution_deadline_skips, overruns=self.execution_deadline_overruns)
-
-
-def sample(adapter, target, seq, guard, stats, recorder, timing, sampler):
-    from .frozen_model_opponent import LifecycleObservation
-    row = dict(sampler.take(seq), mode="opponent")
-    begin, end = row["monotonic"], row["read_ended"]
-    interval, slots = row["interval_s"], row["slots"]
-    guard.check()
-    if time.perf_counter()-begin > .075:
-        raise Stopped("读取中断，已停止")
-    check_spacing(adapter, slots, end, seq, stats)
-    hp = [s["hp"] for s in slots]
-    stats.setdefault("initial_hp", hp)
-    stats["last_hp"] = hp
-    stats["slot"] = slots[1].get("source_slot", target.source_slot)
-    stats["frames"] = seq + 1
-    import torch
-    intent = {}
-    compute_time = None
-    submitted_at = None
-    missed = False
-    source = stats["slot"]
-    try:
-        # The shared backend consumes each primary sample once, after hurt
-        # arbitration. Only between-tick reads go to the execution hooks directly.
-        compute_start=time.perf_counter()
-        adapter.observe(row, round_id=adapter.round_id, lifecycle=LifecycleObservation(end))
-        with torch.inference_mode():
-            intent = adapter.prepare(now=time.perf_counter(), deterministic=False, blocked=False)
-        compute_time=time.perf_counter()-compute_start
-        if intent.get("release_required"):
-            raise Stopped("模型请求释放输入")
-        if intent.get("request"):
-            target.verify()
-            guard.check()
-            if time.perf_counter() - begin > .075:
-                raise Stopped("动作已过期，已丢弃")
-            missed = sampler.missed(seq)
-            if missed:
-                # The next primary read has already closed this decision's
-                # admission window. Match the frozen learner's cancellation.
-                backend = adapter.backend
-                if getattr(backend, "roll_turn_option", None) is not None:
-                    backend.roll_turn_option.reset()
-                backend.sample = None
-                backend.step_count += 1
-                stats["late_cancelled"] = stats.get("late_cancelled", 0) + 1
-                return
-            adapter.submit()
-            submitted_at = time.perf_counter()
-            stats["submissions"] += 1
-    finally:
-        sampler.policy_pending = None
-        if timing and compute_time is not None:
-            timing.measure(compute_time,time.perf_counter()-begin,interval,missed=missed)
-        # Focus or lock can disappear after a valid read. Preserve the last
-        # observation; a null submit_t never claims the decision was executed.
-        if recorder is not None:
-            recorder.frame(row, intent.get("decision"), submitted_at, source,
-                           stats.get("last_jitter_frame") == seq)
-
-
-
-def collect(runtime, stats, recorder=None):
-    for item in runtime.drain_audit():
+def collect(runtime, stats, recorder=None, *, items=None):
+    for item in runtime.drain_audit() if items is None else items:
         if recorder is not None and item["event"] == "key_event":
             recorder.key(item)
         if item["event"] == "key_event" and item["operation"] == "press":
@@ -441,8 +216,19 @@ def collect(runtime, stats, recorder=None):
 @contextmanager
 def _frozen_duel_timing():
     """Match the measured training process only for this duel, including on errors."""
+    raised = active = False
     original, automatic = sys.getswitchinterval(), gc.isenabled()
     try:
+        import psutil
+        proc = psutil.Process()
+        priority = proc.nice()
+        raised = priority == psutil.NORMAL_PRIORITY_CLASS
+        if raised:
+            proc.nice(psutil.ABOVE_NORMAL_PRIORITY_CLASS)
+        timer = ctypes.WinDLL('winmm')
+        active = timer.timeBeginPeriod(1) == 0
+        if not active:
+            raise RuntimeError('Windows 1ms timer request failed')
         sys.setswitchinterval(.001)
         if automatic:
             gc.disable()
@@ -451,6 +237,10 @@ def _frozen_duel_timing():
         sys.setswitchinterval(original)
         if automatic:
             gc.enable()
+        if active:
+            timer.timeEndPeriod(1)
+        if raised:
+            proc.nice(priority)
 
 
 @_frozen_duel_timing()
@@ -475,19 +265,26 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
             raise Stopped("游戏进程已变化")
         guard.check()
         target.verify()
-        if runtime is None:
+        live = runtime is None
+        if live:
             runtime = live_runtime(agent, guard, target)
         agent.bind(runtime, lambda record: None)
-        agent.reset(session, seed=secrets.randbits(31) if seed is None else seed,
+        action_seed = agent.evaluation_seed + 100003 * agent.trial if seed is None else seed
+        agent.reset(session, seed=action_seed,
                     identities=tuple(s["local_id"] for s in slots), equipment=None)
-        target.read()
         guard.check()
         if session_config.next > 9999:
             raise Stopped("请重新载入模型以开始新会话")
         runtime.observe_mouse_dispatch = True
+        from .duel_core import FrozenDuel
+        folder = ROOT / "runs"
+        folder.mkdir(exist_ok=True)
+        sampler = FrozenDuel(agent, runtime, guard, target, stats, live, folder)
+        sampler.setup()
         runtime.start()
         started = stats["armed"] = True
-        runtime.resume_policy()
+        stats.update(action_seed=action_seed, stream_id=agent.stream_id)
+        agent.trial += 1
         stats.update(session_config.allocate())
         if record and out is not None:
             try:
@@ -498,22 +295,7 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
                     record_report("记录未保存 · 无法启动写入")
         if fight:
             fight()
-        execution = dict(read_budget=.002, checks=0, reads=0, delivered=0,
-                         busy=0, deadline_skips=0, overruns=0)
-        stats["execution_probes"] = execution
-        sampler = PanelSampler(target, runtime, guard, execution)
-        sampler.start()
-        while True:
-            guard.check()
-            if check and check():
-                raise Stopped("实测结束")
-            runtime.heartbeat()
-            seq = stats["frames"]
-            sample(agent, target, seq, guard, stats, recorder, timing, sampler)
-            collect(runtime, stats, recorder)
-            if seq % 10 == 0:
-                own, other = stats["last_hp"]
-                report("active", f"正在接管　我方 {own} HP　对方 {other} HP\n按 F10 立即交还控制。")
+        sampler.run(check, report, timing, recorder)
     except (Stopped, DuelTargetError) as exc:
         stats["stopped"] = guard.reason or str(exc)
     except BaseException as exc:
@@ -521,6 +303,8 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
         if not guard.reason:
             raise
     finally:
+        if not started and sampler is not None:
+            sampler.close()
         if started:
             try:
                 if sampler is not None:
@@ -549,9 +333,15 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
         if started:
             terminal_hp = None
             if (stats.get("released") and stats.get("slot") and
-                    stats["stopped"] in ("duel_not_locked", "duel_actor_invalid_or_dead")
+                    stats["stopped"] in ("duel_not_locked", "duel_actor_invalid_or_dead", "duel_lock_unknown_or_changed")
                     and hasattr(target, "terminal_hp")):
-                terminal_hp = target.terminal_hp(stats["slot"], available=lambda: guard.lease()[0])
+                terminal_hp = sampler.final_hp
+                if terminal_hp is not None:
+                    stats["terminal_source"] = "observed_hp_pair"
+                else:
+                    terminal_hp = target.terminal_hp(stats["slot"], available=lambda: guard.lease()[0])
+                    if terminal_hp is not None:
+                        stats["terminal_source"] = "direct_read"
             # Preserve the raw terminal read and the observed zero for the
             # outcome. A post-duel heal cannot establish the winning margin.
             stats.update(terminal_hp=terminal_hp, outcome=outcome(terminal_hp))

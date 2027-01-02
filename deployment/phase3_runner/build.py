@@ -70,7 +70,7 @@ def base_launcher():
             event = dict(kind="frame"''')
         s=replace(s,'        if not stats.get("released") or self.frames','''        self.footer.update(t_us=round(self.footer["t"]*1_000_000), result=stats.get("outcome","未判定"))
         if not stats.get("released") or self.frames''')
-    elif name in ('duel_assist', 'stop_light_execution', 'input_runtime'):
+    elif name in ('live_io','duel_assist', 'stop_light_execution', 'input_runtime'):
         # Use the same hotkey, lock and execution timing path as rebuild.py.
         return (SRC/'pvpbot2'/f'{name}.py').read_text(encoding='utf8')
     return s
@@ -83,6 +83,8 @@ def place(path,text):
 def stage(dest,export,versions):
     versions=list(dict.fromkeys(versions))
     if not versions:raise ValueError('choose at least one candidate')
+    for n in ('scripts/hp_micro_worker.py','pvpbot2/input_event_journal.py','pvpbot2/hp_micro.py','pvpbot2/duel_local.py','pvpbot2/duel_core.py'):
+        copy(SRC/n,dest/n)
     for n in (SRC/'runtime_modules.txt').read_text().splitlines():
         path=Path('pvpbot2',n+'.py')
         src=(ROOT/path).read_text(encoding='utf8')

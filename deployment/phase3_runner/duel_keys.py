@@ -12,11 +12,14 @@ EXTRA = dict(e="互动 / 随身包", item4="随身包方向（原 4）")
 SYSTEM = dict(map="地图（暂停）", start="开始", stop="停止")
 LOGICAL = dict(zip(("w","s","a","d","space","jump","crouch","light","guard","heavy","skill"), LABELS))
 LOGICAL.update(e="e", item4="item4")
-MODS = ("Shift","Ctrl","Alt")
+GENERIC_MODS = ("Shift","Ctrl","Alt")
+SIDES = {side+mod:mod for mod in GENERIC_MODS for side in ("L","R")}
+MODS = (*GENERIC_MODS,*SIDES)
 MOUSE = {"鼠标左键":1,"鼠标右键":2,"鼠标中键":4,"鼠标侧键1":5,"鼠标侧键2":6}
 FUNCTION = {f"F{i}":111+i for i in range(1,25)}
 VK = {**MOUSE, "Space":32, **{k:ord(k) for k in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"},
-      "Shift":16, "Ctrl":17, "Alt":18, "↑":38,"↓":40,"←":37,"→":39,
+      "Shift":16, "Ctrl":17, "Alt":18, **dict(zip(SIDES,range(160,166))),
+      "↑":38,"↓":40,"←":37,"→":39,
       "Tab":9,"Backspace":8,"CapsLock":20,"Insert":45,"Delete":46,
       "Home":36,"End":35,"PageUp":33,"PageDown":34,
       **{f"Num{i}":96+i for i in range(10)},
@@ -26,7 +29,11 @@ VK = {**MOUSE, "Space":32, **{k:ord(k) for k in "ABCDEFGHIJKLMNOPQRSTUVWXYZ01234
 NAMES = {s.casefold():s for s in VK}
 NAMES.update({"空格":"Space","左键":"鼠标左键","右键":"鼠标右键","中键":"鼠标中键",
               "mmb":"鼠标中键","x1":"鼠标侧键1","x2":"鼠标侧键2","lmb":"鼠标左键","rmb":"鼠标右键",
-              "up":"↑","down":"↓","left":"←","right":"→","control":"Ctrl"})
+              "up":"↑","down":"↓","left":"←","right":"→","control":"Ctrl",
+              "mouse4":"鼠标侧键1","mouse5":"鼠标侧键2"})
+for key,mod in SIDES.items():
+    for side in (("Left ","左") if key[0]=="L" else ("Right ","右")):
+        NAMES[(side+mod).casefold()]=key
 
 def defaults(role):
     assert role in ("runner","player")
@@ -36,10 +43,12 @@ def defaults(role):
     return dict(keys,map="G",start="F11",stop="F10")
 
 def chord(text):
-    parts = tuple(NAMES.get(p.strip().casefold()) for p in text.replace("＋","+").split("+"))
+    text=re.sub(r"num\+$","NumAdd",text.strip().replace("＋","+"),flags=re.I)
+    parts = tuple(NAMES.get(p.strip().casefold()) for p in text.split("+"))
     if None in parts or len(parts)>2 or len(parts)==2 and (parts[0] not in MODS or parts[1] in MODS):
         raise ValueError("请选择有效按键，组合键可填 Shift+J 或 Ctrl+鼠标左键。")
-    if parts in (("Alt","Tab"),("Alt","F4"),("Alt","Space"),("Ctrl","Tab"),("Ctrl","F4")):
+    if (SIDES.get(parts[0],parts[0]),*parts[1:]) in (
+            ("Alt","Tab"),("Alt","F4"),("Alt","Space"),("Ctrl","Tab"),("Ctrl","F4")):
         raise ValueError("请避开系统快捷键。")
     return parts
 
@@ -89,8 +98,19 @@ class Layout:
             owners.setdefault(keys[-1],set()).add(name)
         if any(len(names)>1 and needs_hold.intersection(names) for names in owners.values()):
             raise ValueError("方向、冲刺和随身包需要独立按键，不能与其他动作共用组合键末键。")
-        if (("Alt" in used and used.intersection({"Tab","F4","Space"}))
-                or ("Ctrl" in used and used.intersection({"Tab","F4"}))):
+        if role=="runner":
+            # A movement chord stays down during an attack. If e.g. Shift+W moves
+            # forward and Shift+LMB is heavy, the model cannot produce a running
+            # light with LMB. Reject the ambiguous route before loading.
+            move_prefixes={k[0] for k,n in taken.items() if len(k)==2 and n in needs_hold}
+            if any(len(k)==2 and k[0] in move_prefixes and (k[1],) in taken for k in taken):
+                raise ValueError("移动或冲刺会改变其他按键的动作。请为冲突的动作选择游戏中的独立备用键。")
+        families={SIDES.get(k,k) for k in used}
+        # Windows reports the generic VK as down when either physical side is held.
+        if any(k in used and mod in used for k,mod in SIDES.items()):
+            raise ValueError("同一修饰键请统一使用通用名称或明确左右侧。")
+        if (("Alt" in families and used.intersection({"Tab","F4","Space"}))
+                or ("Ctrl" in families and used.intersection({"Tab","F4"}))):
             raise ValueError("请避开系统快捷键。")
         for k in prefixes:
             if (k,) in taken:
@@ -99,20 +119,33 @@ class Layout:
             if self.values[k] in used:
                 raise ValueError(f"请将{SYSTEM[k]}设为独立按键。")
         self.start,self.stop,self.map=(VK[self.values[n]] for n in ("start","stop","map"))
-        self.menu=tuple(dict.fromkeys([27,91,92,13,self.map]+[VK[k] for k in ("Tab","Alt") if k not in used]))
+        self.menu=tuple(dict.fromkeys([27,91,92,13,self.map]+[VK[k] for k in ("Tab","Alt") if k not in families]))
         self.poll=tuple(dict.fromkeys(k for _,keys in self.combat for k in keys))
         self.modifiers={VK[k] for k in prefixes}
+        self.by_trigger={}
+        for name,keys in self.combat:
+            self.by_trigger.setdefault(keys[-1],{})[keys[0] if len(keys)>1 else None]=name
 
     def describe(self,text):
         return re.sub(r'F1[01](?![0-9])',
                       lambda m:self.values["start" if m[0]=="F11" else "stop"], text)
 
-    def actions(self, state):
+    def actions(self, state, owners=None):
         # Called only inside the guarded game sampling loop. Keep the v2 label order.
         down={k for k in self.poll if state(k)&0x8000}
-        matches=[(name,keys) for name,keys in self.combat if down.issuperset(keys)]
-        shifted={keys[-1] for _,keys in matches if len(keys)>1}
-        active={n for n,keys in matches if len(keys)>1 or keys[-1] not in shifted}
+        # The caller owns this state for one uninterrupted capture segment only.
+        # Lifting Shift before LMB must not generate a second light attack.
+        # A later modifier is still observable as a separate modifier transition.
+        if owners is None:owners={}
+        for key,bindings in self.by_trigger.items():
+            if key not in down:
+                owners.pop(key,None)
+            elif key not in owners:
+                matches={action for prefix,action in bindings.items() if prefix in down}
+                # Two competing modifiers cannot prove either attack. Never emit both.
+                owners[key]=(next(iter(matches)) if len(matches)==1 else
+                             None if matches else bindings.get(None))
+        active=set(owners.values())
         return [k for k in LABELS if k in active]+(["modifier"] if down & self.modifiers else [])
 
 def read_layout(folder, role):
@@ -153,7 +186,7 @@ def editor(parent,folder,role,current):
     body=ttk.Frame(outer)
     body.pack(fill="x")
     sample=current or Layout(role)
-    choices=list(VK)+[m+"+"+k for m in MODS for k in MOUSE]
+    choices=list(VK)+[m+"+"+k for m in GENERIC_MODS for k in MOUSE]
     fields={}
     for idx,(name,title) in enumerate(sample.labels.items()):
         row,col=idx%8,2*(idx//8)

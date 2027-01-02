@@ -197,6 +197,27 @@ def read_local(path):
             rows.append(json.loads(raw))
     return validate(rows)
 
+def preview_stats(rows):
+    """Summarize a validated clip. Intent heartbeats and modifier edges are not attacks."""
+    frames=[r for r in rows if r["kind"]=="frame"]
+    actors=("self","target")
+    def health(frame):return [frame[side]["hp"] for side in actors]
+    def timed(actor):
+        return (actor.get("animation_clock_observed") is True and
+                "animation_internal_id" in actor and "animation_elapsed_seconds" in actor)
+    presses={}
+    held=set()
+    for r in rows:
+        if r["kind"]!="intent":continue
+        active=set(r["held"])-{"modifier"}
+        for name in active-held:
+            presses[name]=presses.get(name,0)+1
+        held=active
+    return dict(first=health(frames[0]),last=health(frames[-1]),
+                terminal=rows[-1]["terminal_hp"],
+                timed=sum(all(timed(f[s]) for s in actors) for f in frames),
+                presses=presses)
+
 @contextmanager
 def _new_output(path):
     """Expose a completed local file only if its name is still available."""

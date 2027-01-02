@@ -20,7 +20,7 @@ CARD='#1c2935'
 INK='#ebf1f7'
 DIM='#afbfcd'
 ACCENT='#5bdec0'
-DANGER='#ffac86'
+DANGER='#ff7474'
 OFF='#8292a0'
 RECORDS=duel.OUTPUT/'模型对战数据'
 
@@ -64,7 +64,7 @@ class Panel:
         self.styles=styles={2254:'进攻版',2255:'保守版'}
         offered=sorted(binding.VERSIONS,key=lambda v:(v!=2254,v))
         self.models={f'V{v}  {T(styles.get(v, "自定义版"))}':v for v in offered}
-        self.picker=ttk.Combobox(bar,width=16,textvariable=self.version,state='readonly',
+        self.picker=ttk.Combobox(bar,width=21,textvariable=self.version,state='readonly',
                                  values=list(self.models))
         self.picker.grid(row=0,column=0,padx=(0,14))
         if offered:self.picker.current(0)
@@ -186,7 +186,7 @@ class Panel:
         self.state('loading')
         self.score.set('模型  0   ·   玩家  0   ·   同归  0')
         self.status.set('正在准备帧表和模型，请稍候。')
-        self.perf.set("正在检测 CPU 性能")
+        self.perf.set("帧表校验后检测 CPU 性能")
         self.perf_label.configure(fg=ACCENT)
         self.frame_label.configure(fg=ACCENT)
         self.frame_note.set('帧表 1.17   ·   正在检查本地文件')
@@ -207,6 +207,7 @@ class Panel:
                         report('error',str(exc)[:135])
                     return
                 report('frames','帧表 1.17   ·   文件校验通过，正在载入')
+                report('performance',(False,"正在检测 CPU 性能"))
                 report('loading','正在载入模型，请稍候。')
                 duel.panel_loop(self.stop_event,report,record_enabled=self.record_enabled,
                                 record_report=lambda x:report('record',x))

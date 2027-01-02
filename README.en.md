@@ -17,7 +17,7 @@ Download the Windows x64 ZIP you need from **Releases** in this repository and e
 | Who it's for | Package | How to start and stop |
 | --- | --- | --- |
 | The person running the bot on their PC | [PVPBOT-Runner](deployment/phase3_runner/README.md) | Open `代打面板.cmd`, choose a model and click **载入模型 (Load model)**. The first load prepares the frame data online. Runner 1.1 does not check the mod version. Once it shows **就绪 (Ready)**, lock on in the game. Press **F11** to start bot control and recording, then **F10** to stop both. |
-| Players who want to contribute their own gameplay data | [PVPBOT-PlayerCollector](deployment/phase3_collector/使用说明.md) | Optional. Once both players agree, press **F11** in the game to start a recording session. Press **F10** to stop and save. A session can span multiple duels and be exported as one ZIP. Human vs. human matches work too. |
+| Players who want to contribute their own gameplay data | [PVPBOT-PlayerCollector](deployment/phase3_collector/使用说明.md) | Optional. Once both players agree, press **F11** in the game to start a session. Recording requires the game in focus and a locked target. If you lose focus or lock, return to the game and lock on to the same opponent to resume. Press **F10** to stop and save. A session can span multiple duels and be exported as one ZIP. Human vs. human matches work too. |
 
 **Both models come in the same Runner ZIP.** Choose one from the dropdown before clicking **载入模型 (Load model)**.
 
@@ -30,13 +30,15 @@ To switch models, press **F10** to stop active play, click **卸载模型 (Unloa
 
 **Tools 1.1.** Choose files marked 1.1. The older v2254 assets lack these updates. Use the English / 中文 button in each new panel before loading or recording. Each app remembers its language locally.
 
-**Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate persistent delays. Model weights are unchanged. V2254 uses the training input scheduler and retains its original timing and cancellation rules for stop-to-light attacks.
+**Combat behavior.** Both models keep their original weights. Runner uses the frozen evaluation sampler, decision loop and input scheduler from training. Default combat bindings use the original input backend. Custom bindings translate the final input. Hitstun, an animation change or stale timing evidence can still cancel a standing light attack after a stop. The policy samples actions, so similar openings can play out differently.
 
-**Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Controllers and mouse wheels are unsupported. Older builds lack this button.
+**Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate severe or repeated delays. These warnings measure local delays and do not diagnose the other player's network latency.
+
+**Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Some actions allow modifier combinations. Movement and sprint require dedicated keys. Controllers, mouse wheels and macros are unsupported.
 
 Neither ZIP includes the game or the mod. PlayerCollector records only designated combat inputs and match state. It doesn't capture your desktop or audio, and it doesn't upload your data automatically. Typing in the game can still trigger a combat key, so stop recording before you type. Before sharing a sample, agree on its use and how to send it. Keep match logs out of public GitHub issues.
 
-**Optional data contributions.** With both players’ consent, preview the session in PlayerCollector, select **导出会话 (Export session)** and email only the exported ZIP to [2206053069@qq.com](mailto:2206053069@qq.com) for future model training and evaluation. Do not post it in Issues or include game saves or program folders.
+**Optional data contributions.** With both players’ consent, preview the session in PlayerCollector, select **导出会话 (Export sessions)** and email only the exported ZIP to [2206053069@qq.com](mailto:2206053069@qq.com) for future model training and evaluation. Do not post it in Issues or include game saves or program folders.
 
 **Frame data and compatibility.** The first time you click **载入模型 (Load model)**, the Runner downloads data from [Emilia's frame data site](https://er-frame-data.nyasu.business/about), then converts and verifies it locally. Subsequent loads work offline. Please read the [site's terms](https://er-frame-data.nyasu.business/tos) first. The ZIP doesn't include the site's dataset. If you're offline, the included import tool accepts the same version of the data from a source you're authorized to use. If a game patch changes the sword's hit detection, attack speed or cancel windows, the old frame data may become inaccurate. Check and update the affected entries, then retest the models.
 

@@ -7,7 +7,7 @@ import player_panel as panel
 from pvpbot2.duel_target import DuelTarget
 from pvpbot.memory.elden_ring import EldenRingMemoryReader
 import pymem
-from duel_data import Record, save_local, read_local
+from duel_data import Record, save_local, read_local, preview_stats
 
 def main():
     root=Path.cwd().resolve()
@@ -25,6 +25,9 @@ def verify_ui(root=None):
         win.withdraw()
         app=panel.Panel(win,folder)
         win.update_idletasks()
+        footer=next(w for w in win.winfo_children() if isinstance(w,panel.tk.Label)
+                    and "@qq.com" in w.cget("text"))
+        assert ("Optional" if panel.ui.english else "自愿提交") in footer.cget("text")
         assert not app.busy and app.worker is None and not folder.exists()
         assert "配对码" not in app.status.cget("text")
         assert not hasattr(app,"codebox") and not hasattr(app,"numbox")
@@ -34,6 +37,8 @@ def verify_ui(root=None):
         rec.poll(350,["light"])
         old=Path(tmp)/"recordings"
         src=save_local(rec.finish(400,"manual"),old)
+        assert preview_stats(read_local(src))==dict(first=[1200,1200],last=[1200,1200],
+                                                   terminal=None,timed=0,presses={"light":1})
         app.reload()
         assert app.selected()==[src]
         panel.filedialog.askdirectory=lambda *a,**kw: tmp

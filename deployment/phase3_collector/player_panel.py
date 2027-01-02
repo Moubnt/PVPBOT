@@ -18,7 +18,7 @@ else:
 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from duel_data import LOCAL, REASONS, export_session, read_local, encoded, summary
+from duel_data import LOCAL, REASONS, export_session, read_local, encoded, summary, preview_stats
 from duel_session import Game, capture, duel_keys
 import ui_language as ui
 from ui_language import T,caption
@@ -123,11 +123,11 @@ class Panel:
         def refresh():
             for key,title in zip(cols,["本机保存时间","会话编号","片段数","大小"]):
                 tree.heading(key,text=T(title))
+        text(root,"自愿提交三期数据  ·  请手动发送导出的 ZIP 到 2206053069@qq.com  ·  不自动上传",9,MUTED).pack(anchor="w",padx=22,pady=(0,11))
         self.lang=ui.switch(header,root,BASE,refresh)
         ui.translate(root)
         refresh()
         self.controls=(self.lang,self.previewbtn,self.deletebtn,self.exportbtn,self.keybtn)
-        text(root,"自愿提交三期数据  ·  请手动发送导出的 ZIP 到 2206053069@qq.com  ·  不自动上传",9,MUTED).pack(anchor="w",padx=22,pady=(0,11))
         self.overlay=tk.Toplevel(root)
         self.overlay.withdraw()
         self.overlay.overrideredirect(True)
@@ -306,18 +306,29 @@ class Panel:
         selector.pack(side="left")
         title=text(row,"",11,INK,True)
         title.pack(side="left",padx=10)
+        stats=text(modal,"",9,GREEN,wraplength=742)
+        stats.pack(anchor="w",padx=14,pady=(0,4))
         text(modal,"显示每段的开头和结尾。按键代表操作意图，实际招式由动画判定。",9,MUTED).pack(anchor="w",padx=14)
         view=tk.Text(modal,wrap="char",font=("Consolas",10),padx=10,pady=10,bg="white",fg=INK)
         view.pack(fill="both",expand=True,padx=12,pady=12)
         def show(event=None):
             view.configure(state="normal")
             view.delete("1.0","end")
+            caption(stats,"")
             try:
                 rows=read_local(files[selector.current()])
                 h,end=rows[0],rows[-1]
                 caption(title,f"{h['session_code']}   ·   {end['frames']} 帧   ·   {end['t_us']/1e6:.2f} 秒   ·   {REASONS[end['reason']]}")
+                details=preview_stats(rows)
+                def hp(pair):return f"{pair[0]} / {pair[1]}" if pair else "未判定"
+                counts="   ".join(f"{label} {details['presses'][key]}" for key,label in
+                                  duel_keys.LABELS.items() if key in details["presses"])
+                caption(stats,f"血量（本机 / 对手）   {hp(details['first'])} → {hp(details['last'])}"
+                              f"   ·   终局读数 {hp(details['terminal'])}"
+                              f"   ·   双方动画时钟 {details['timed']} / {end['frames']}\n"
+                              f"动作意图计数   {counts or '0'}")
                 lines=rows if len(rows)<=24 else [*rows[:18],None,*rows[-6:]]
-                view.insert("1.0","\\n\\n".join(encoded(r).decode("ascii").strip() if r else "…" for r in lines))
+                view.insert("1.0","\n\n".join(encoded(r).decode("ascii").strip() if r else "…" for r in lines))
             except Exception:caption(title,"该片段数据异常，无法预览。")
             view.configure(state="disabled")
         selector.bind("<<ComboboxSelected>>",show)

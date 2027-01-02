@@ -16,7 +16,7 @@
 
 若无法就绪，请核对游戏状态、启动方式及操作权限。若面板提示松键失败，请检查按键状态并退出面板。游戏补丁若改动小刺的判定或取消时机，需复核帧表并重新测试。
 
-方向键预设使用 Shift 蹲伏、← 重击、→ 战技。如果游戏用 Shift 蹲伏，请勿套用 Shift + 鼠标预设。先在游戏内检查实际动作。
+方向键预设使用 Shift 蹲伏、← 重击、→ 战技。如果游戏用 Shift 蹲伏，请勿套用 Shift + 鼠标预设。先在游戏内检查实际动作。 若游戏区分左右键，请分别填 `LShift / RShift`、`LCtrl / RCtrl` 或 `LAlt / RAlt`，例如 `LShift+鼠标左键`。同一类不要混用 `Shift` 和 `LShift`。
 
 右上角点 English 切换语言，点中文切回。软件会记住选择。下文快捷键以默认值为例。
 
@@ -44,6 +44,6 @@ If the Runner isn't ready, check the game state, launch method and permissions. 
 
 Thanks to Emilia and the contributors to Elden Ring Frame Data Explorer. The [site terms](https://er-frame-data.nyasu.business/tos) cover the frame data and manual labels and prohibit commercial use and marketing analysis.
 
-The arrow preset uses Shift to crouch, Left for heavy attack and Right for skill. If Shift is crouch, avoid the Shift + mouse preset. Check actual moves in the game.
+The arrow preset uses Shift to crouch, Left for heavy attack and Right for skill. If Shift is crouch, avoid the Shift + mouse preset. Check actual moves in the game. If the game distinguishes left and right modifiers, use `LShift / RShift`, `LCtrl / RCtrl` or `LAlt / RAlt`, e.g. `LShift+LMB`. Avoid mixing a generic name with a side-specific one such as `Shift` and `LShift`.
 
 Open `run.cmd` and click **English** in the header. Your choice is saved locally. Hotkeys below the title follow your bindings. LMB/RMB/MMB mean left/right/middle mouse button. X1/X2 are side buttons.

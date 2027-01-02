@@ -47,7 +47,6 @@ def load_actor(v, *, seed=None):
     meta=payload('model.json')
     if index['source']!=meta['source']:raise ValueError('版本标识不一致')
     torch.set_num_threads(1)
-    if torch.get_num_interop_threads()!=1:torch.set_num_interop_threads(1)
     class ClientAdapter(FullOpponentBackend):
         def reset(self,*args,**kwargs):
             super().reset(*args,**kwargs)
@@ -71,8 +70,16 @@ def load_actor(v, *, seed=None):
     if manager.config['guard_reset_exploration']!=policy.guard_reset_exploration:
         raise ValueError('重置分支配置不一致')
     manager.guard_mix_prior=calibration48.attach(policy,payload('calibration48.json'))
-    b.roll_turn_option=RollTurnOption.load(folder/'turn.json',seed=seed)
-    actor.directions=GuardDirectionPolicy.load(folder/'guard.json',seed=seed)
+    # Independent, run-scoped streams for the two auxiliary policies.
+    actor.stream_id = os.urandom(16).hex() if seed is None else str(seed)
+    def stream(label):
+        name = f'V{v}/{label}/{actor.stream_id}'.encode()
+        return int.from_bytes(hashlib.sha256(name).digest()[:4], 'big')
+    b.roll_turn_option=RollTurnOption.load(folder/'turn.json',seed=stream('turn'))
+    actor.directions=GuardDirectionPolicy.load(folder/'guard.json',seed=stream('guard'))
+    actor.evaluation_seed = int.from_bytes(os.urandom(4),'big')
+    actor.trial = 0
+    b.rng = np.random.default_rng(actor.evaluation_seed)
     b.jump_policy_v2231b=jump=jump_policy.Adapter(b,payload('jump.json'))
     verify(policy,jump,meta['reference'],VERSIONS[v])
     actor.policy=lambda tensor,*,deterministic,action_masks:jump.infer(policy,tensor,action_masks,deterministic)
