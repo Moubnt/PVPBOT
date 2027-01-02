@@ -10,39 +10,19 @@ I wanted to train a reinforcement learning agent that could duel a human in *Eld
 
 ## Want to fight the bot?
 
-Download the Windows x64 ZIP you need from **Releases** in this repository and extract the entire archive. For a duel against the bot, both players need the game. Training used Pool 2.0.3. Runner 1.1 does not check the mod version. Game state and frame data must still be compatible. Join the private room and lock on to your opponent manually. To reproduce our matchup, two-hand a Cleanrot Knight's Sword with Flame Spear. The standalone PlayerCollector works without the mod.
+Download **Tools 1.1** for Windows x64 from [Releases](https://github.com/Moubnt/PVPBOT/releases). Both apps support English and Chinese and can match your existing keyboard and mouse bindings. Play only in isolated private rooms with everyone’s consent. Do not use these tools on official multiplayer services.
 
-**Use these tools only in isolated private rooms with the informed consent of everyone involved.** Keep them out of official online play and matches with anyone who hasn't agreed to participate.
-
-| Who it's for | Package | How to start and stop |
+| Goal | Download | Guide |
 | --- | --- | --- |
-| The person running the bot on their PC | [PVPBOT-Runner](deployment/phase3_runner/README.md) | Open `代打面板.cmd`, choose a model and click **载入模型 (Load model)**. The first load prepares the frame data online. Runner 1.1 does not check the mod version. Once it shows **就绪 (Ready)**, lock on in the game. Press **F11** to start bot control and recording, then **F10** to stop both. |
-| Players who want to contribute their own gameplay data | [PVPBOT-PlayerCollector](deployment/phase3_collector/使用说明.md) | Optional. Once both players agree, press **F11** in the game to start a session. Recording requires the game in focus and a locked target. If you lose focus or lock, return to the game and lock on to the same opponent to resume. Press **F10** to stop and save. A session can span multiple duels and be exported as one ZIP. Human vs. human matches work too. |
+| Fight the bot | **Runner** includes both models | [Load a model, set controls and check performance](deployment/phase3_runner/README.md#english) |
+| Record your own gameplay for research | **PlayerCollector** is optional and also works for human duels | [Record, preview and export](deployment/phase3_collector/使用说明.md#english) |
 
-**Both models come in the same Runner ZIP.** Choose one from the dropdown before clicking **载入模型 (Load model)**.
+- **V2254 (Aggressive, default)** keeps up the pressure at close range and punishes rolls and attack recovery.
+- **V2255 (Conservative)** picks its openings more carefully and leads with light attacks less often.
 
-- **V2254 进攻版 (Aggressive)** is the default. It keeps up the pressure at close range and looks for openings as the opponent rolls or recovers.
-- **V2255 保守版 (Conservative)** is a little more selective about attacking and less likely to lead with a light attack.
+This update keeps both models’ weights and uses the frozen evaluation loop from training. By default, Runner fetches data from [Emilia’s frame data site](https://er-frame-data.nyasu.business/about) on first load and converts and verifies it locally. Please read the [site terms](https://er-frame-data.nyasu.business/tos) first. If a patch changes the sword’s hit detection, attack speed or cancel windows, recheck the frame data and retest the models.
 
-To switch models, press **F10** to stop active play, click **卸载模型 (Unload model)**, then select and load the other version. Losing lock-on ends the current duel and leaves the model loaded. Lock on again and press **F11** when you're ready for another duel.
-
-**If you just want to fight the bot, you don't need PlayerCollector.** The two tools work independently. There's no pairing code or match number to enter. Run only one tool per PC at a time. By default, the Runner starts recording when you press F11. To spar without recording the exchange, clear **对战时在本机保存模型数据 (Save model data locally during duels)** before you start.
-
-**Tools 1.1.** Choose files marked 1.1. The older v2254 assets lack these updates. Use the English / 中文 button in each new panel before loading or recording. Each app remembers its language locally.
-
-**Combat behavior.** Both models keep their original weights. Runner uses the frozen evaluation sampler, decision loop and input scheduler from training. Default combat bindings use the original input backend. Custom bindings translate the final input. Hitstun, an animation change or stale timing evidence can still cancel a standing light attack after a stop. The policy samples actions, so similar openings can play out differently.
-
-**Tested CPU.** We ran the game and Runner on the same PC with an **Intel Core i5-13600KF**. Across two V2254 duels, the slowest decision took about 9 ms within a 33 ms budget per tick. We haven’t established a minimum CPU requirement. Use the startup check and in-game performance readings in Runner to assess your PC.
-
-**Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate severe or repeated delays. These warnings measure local delays and do not diagnose the other player's network latency.
-
-**Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Some actions allow modifier combinations. Movement and sprint require dedicated keys. Controllers, mouse wheels and macros are unsupported.
-
-Neither ZIP includes the game or the mod. PlayerCollector records only designated combat inputs and match state. It doesn't capture your desktop or audio, and it doesn't upload your data automatically. Typing in the game can still trigger a combat key, so stop recording before you type. Before sharing a sample, agree on its use and how to send it. Keep match logs out of public GitHub issues.
-
-**Optional data contributions.** With both players’ consent, preview the session in PlayerCollector, select **导出会话 (Export sessions)** and email only the exported ZIP to [2206053069@qq.com](mailto:2206053069@qq.com) for future model training and evaluation. Do not post it in Issues or include game saves or program folders.
-
-**Frame data and compatibility.** The first time you click **载入模型 (Load model)**, the Runner downloads data from [Emilia's frame data site](https://er-frame-data.nyasu.business/about), then converts and verifies it locally. Subsequent loads work offline. Please read the [site's terms](https://er-frame-data.nyasu.business/tos) first. The ZIP doesn't include the site's dataset. If you're offline, the included import tool accepts the same version of the data from a source you're authorized to use. If a game patch changes the sword's hit detection, attack speed or cancel windows, the old frame data may become inaccurate. Check and update the affected entries, then retest the models.
+**Optional data contributions.** With both players’ consent, email the ZIP exported by PlayerCollector privately to [2206053069@qq.com](mailto:2206053069@qq.com) for future training and evaluation. Neither app uploads data automatically. Keep match logs out of public issues.
 
 ## How the bot learns
 
