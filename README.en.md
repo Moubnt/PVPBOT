@@ -32,6 +32,8 @@ To switch models, press **F10** to stop active play, click **卸载模型 (Unloa
 
 **Combat behavior.** Both models keep their original weights. Runner uses the frozen evaluation sampler, decision loop and input scheduler from training. Default combat bindings use the original input backend. Custom bindings translate the final input. Hitstun, an animation change or stale timing evidence can still cancel a standing light attack after a stop. The policy samples actions, so similar openings can play out differently.
 
+**Tested CPU.** We ran the game and Runner on the same PC with an **Intel Core i5-13600KF**. Across two V2254 duels, the slowest decision took about 9 ms within a 33 ms budget per tick. We haven’t established a minimum CPU requirement. Use the startup check and in-game performance readings in Runner to assess your PC.
+
 **Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate severe or repeated delays. These warnings measure local delays and do not diagnose the other player's network latency.
 
 **Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Some actions allow modifier combinations. Movement and sprint require dedicated keys. Controllers, mouse wheels and macros are unsupported.
