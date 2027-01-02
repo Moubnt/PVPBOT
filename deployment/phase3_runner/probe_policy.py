@@ -1,4 +1,6 @@
 """Frozen, synthetic observations. No game or input backend."""
+import threading, time, statistics
+benchmark=threading.local()
 MASKS = ([0,9,12],[0,9,12,14],[0,1,5,9,10,12,13,14,15],[0,2,4,9,11,12,13])
 
 
@@ -6,6 +8,7 @@ def parity(policy,jump):
     import torch
     import numpy as np
     results=[]
+    timings=[]
     with torch.no_grad(),torch.random.fork_rng(devices=[]):
         for i,indices in enumerate(MASKS):
             for n in range(4):
@@ -13,8 +16,11 @@ def parity(policy,jump):
                 x=torch.zeros((1,8822),dtype=torch.float32)
                 mask=np.zeros((1,28),dtype=bool)
                 mask[0,indices]=True
+                start=time.perf_counter()
                 a,v,lp=jump.infer(policy,x,mask,False)
+                timings.append((time.perf_counter()-start)*1000)
                 results.append([a[0].tolist(),float(v.item()),float(lp.item())])
+    benchmark.median_ms=statistics.median(timings[4:])
     return results
 
 

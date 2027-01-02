@@ -319,6 +319,9 @@ class CollectorChecks(unittest.TestCase):
         game.target=Target()
         game.foreground=lambda:23
         game.ui=U()
+        self.assertEqual(game.actions(),["forward","right","sprint_roll","crouch","light","guard"])
+        k=duel_session.duel_keys
+        game.layout=k.Layout("player",dict(k.defaults("player"),crouch="X",heavy="Shift+LMB",skill="Shift+RMB"))
         self.assertEqual(game.actions(),["forward","right","sprint_roll","heavy","skill","modifier"])
         game.foreground=lambda:None
         game.ui=None

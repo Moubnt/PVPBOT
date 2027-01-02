@@ -408,7 +408,10 @@ class StopLightExecution:
         # 271/a860: RUN -> 22100 phase0 -> 26030 ignored a Light pulse
         # dispatched in 22100. It has no RightAttack window in the catalog;
         # keep this chosen request pending until an observed ready body.
-        ready = (body not in (10020210,10022100)
+        # 10020110 can persist after direction-up, immediately before
+        # 10026020. A pulse here timed out both in training and live replay.
+        # Wait for a fresh ready observation within the same original bound.
+        ready = (body not in (10020210,10022100,10020110)
                  and (body != 10000000 or phase >= NEUTRAL_STOP_S)
                  and (body not in (10026020,10026030)
                       or phase + NEUTRAL_STOP_S >= TRANSITION_LIGHT_CANCEL_S))

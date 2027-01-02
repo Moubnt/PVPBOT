@@ -91,6 +91,9 @@ class Panel:
             link.bind('<Button-1>',terms)
         info=block(CARD)
         self.frame_label=label(info,'',ACCENT,10,textvariable=self.frame_note,wraplength=495)
+        self.perf=ui.DisplayVar(value="载入时自动检测 CPU 性能")
+        self.perf_label=label(info,'',ACCENT,10,textvariable=self.perf,wraplength=495)
+        self.perf_label.pack(fill="x",pady=(0,3))
         self.frame_label.pack(fill='x',pady=(0,3))
         label(info,'',INK,11,textvariable=self.status,wraplength=500,height=3).pack(fill='x')
         label(info,'',ACCENT,11,textvariable=self.score).pack(fill='x',pady=(3,2))
@@ -98,7 +101,7 @@ class Panel:
         self.opt=tk.Checkbutton(settings,text='对战时在本机保存模型数据',variable=self.share,bg=BG,
                      fg=INK,activebackground=BG,activeforeground=INK,selectcolor=CARD,command=self.toggle)
         self.opt.pack(anchor='w')
-        label(settings,'仅限双方同意的私房。自动识别泳池 2.0.3，键位按本机游戏设置。',DIM).pack(anchor='w')
+        label(settings,'仅限双方同意的私房。键位按本机游戏设置。',DIM).pack(anchor='w')
         label(settings,'模型仅限非商业使用。进房、刷新、喝药和锁定由玩家操作。',DIM).pack(anchor='w')
         foot=block()
         button(foot,'打开记录文件夹',self.open_data).pack(side='right')
@@ -114,7 +117,7 @@ class Panel:
         self.models={f'V{v}  {T(self.styles.get(v, "自定义版"))}':v for v in self.models.values()}
         self.picker.configure(values=list(self.models))
         if selected>=0:self.picker.current(selected)
-        for var in (self.status,self.message,self.score,self.frame_note):var.set(var.original)
+        for var in (self.status,self.message,self.score,self.frame_note,self.perf):var.set(var.original)
 
     @staticmethod
     def local_frames():
@@ -183,6 +186,8 @@ class Panel:
         self.state('loading')
         self.score.set('模型  0   ·   玩家  0   ·   同归  0')
         self.status.set('正在准备帧表和模型，请稍候。')
+        self.perf.set("正在检测 CPU 性能")
+        self.perf_label.configure(fg=ACCENT)
         self.frame_label.configure(fg=ACCENT)
         self.frame_note.set('帧表 1.17   ·   正在检查本地文件')
         self.frame_failed=False
@@ -202,7 +207,7 @@ class Panel:
                         report('error',str(exc)[:135])
                     return
                 report('frames','帧表 1.17   ·   文件校验通过，正在载入')
-                report('loading','正在载入模型并识别泳池，请稍候。')
+                report('loading','正在载入模型，请稍候。')
                 duel.panel_loop(self.stop_event,report,record_enabled=self.record_enabled,
                                 record_report=lambda x:report('record',x))
             except duel.ReleaseFailure as ex:report('fatal',str(ex))
@@ -230,6 +235,10 @@ class Panel:
                 self.frame_failed=kind=='frame_error'
                 self.frame_label.configure(fg=DANGER if self.frame_failed else ACCENT)
                 self.frame_note.set(data)
+            elif kind=='performance':
+                warning,msg=data
+                self.perf_label.configure(fg=DANGER if warning else ACCENT)
+                self.perf.set(msg)
             elif kind=='record':self.message.set(data)
             elif kind=='result':
                 n,result,hp,record=data

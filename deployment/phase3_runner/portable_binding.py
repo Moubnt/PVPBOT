@@ -31,54 +31,6 @@ def validate_actor(v):
     for name,h in index['files'].items():checked(folder/name,h)
     return index
 
-def locate_pool(files, modules):
-    """Match complete relative paths, not just module names or desktop folders."""
-    roots=set()
-    loaded=[Path(p) for p in modules]
-    for item in files:
-        if not item['require_loaded']:
-            continue
-        rel=Path(item['path'])
-        if not rel.parts or rel.anchor or '..' in rel.parts:
-            raise ValueError('泳池组件清单路径异常')
-        matches=[p for p in loaded if p.is_absolute() and p.name == rel.name]
-        if len(matches)!=1 or Path(*matches[0].parts[-len(rel.parts):]) != rel:
-            raise ValueError('未识别到完整的泳池组件，请确认已用匹配的泳池启动游戏')
-        roots.add(matches[0].parents[len(rel.parts)-1])
-    if len(roots)!=1:
-        raise ValueError('泳池组件来自不同目录，请检查游戏启动版本')
-    return roots.pop()
-
-def configure_pool(pid):
-    from pvpbot2 import game_semantics, practice_pool
-    # A restarted process must never inherit the previous installation.
-    practice_pool.pool_home=None
-    game_semantics.active_profile=practice_pool.active_profile=None
-    loaded=game_semantics._running_game_modules()
-    if loaded['pid']!=pid or Path(loaded['executable_path']).name.casefold()!='eldenring.exe':
-        raise ValueError('游戏进程已变化，请等待重新识别')
-    data=json.loads(checked(ROOT/'configs/pool_files.json',COMMON['configs/pool_files.json']))
-    folder=locate_pool(data['files'],loaded['module_paths']).resolve(strict=True)
-    if not (folder/'ModFiles').is_dir() or not (folder/'Play Mod.bat').is_file():
-        raise ValueError('未找到完整的泳池安装，请检查原版泳池文件')
-    # The second verified 2.0.3 installation also loads this stock extension.
-    # Keep every existing check, including the exact generated training TOML.
-    ext = practice_pool.DEN / 'mod_files' / 'EldenRingScriptExtender.dll'
-    matches = [Path(p) for p in loaded['module_paths'] if Path(p).name.casefold() == ext.name.casefold()]
-    if matches:
-        if len(matches) != 1 or matches[0].resolve(strict=True) != (folder / ext).resolve(strict=True):
-            raise ValueError('泳池扩展的加载路径不符或存在多个同名模块')
-        if not any(Path(row['path']) == ext for row in data['files']):
-            data['files'].append(dict(path=ext.as_posix(), require_loaded=True,
-                sha256='090c0d6d763daa1287c24f97b1e1056025961a3269764d997f4c95abf5bb9861'))
-    for item in data['files']:
-        file=(folder/item['path']).resolve(strict=True)
-        if not file.is_relative_to(folder) or not file.is_file():
-            raise ValueError('泳池组件路径有误')
-        item['path']=os.fspath(file)
-    practice_pool.pool_home=folder
-    game_semantics.active_profile=practice_pool.active_profile=data
-
 def load_actor(v, *, seed=None):
     import numpy as np
     import torch

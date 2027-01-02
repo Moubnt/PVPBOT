@@ -51,7 +51,7 @@ def _stop_kind(reason):
         return "unlocked"
     if reason == "duel_actor_invalid_or_dead":
         return "invalid_or_dead"
-    if reason in ("F10 手动停止", "关闭面板", "打开菜单或地图", "游戏失去前台"):
+    if reason in ("手动停止", "F10 手动停止", "关闭面板", "打开菜单或地图", "游戏失去前台"):
         return "manual_or_focus"
     return "interrupted"
 

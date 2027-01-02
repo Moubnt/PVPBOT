@@ -145,7 +145,7 @@ class KeyTests(unittest.TestCase):
             self.assertEqual(a["samples"],6)
             self.assertEqual(a["hp_changes"][-1]["hp"],[1000,700])
             self.assertEqual([s["intents"] for s in x],[s["intents"] for s in y])
-            self.assertEqual(x[2]["intents"][-2]["held"],["heavy","modifier"])
+            self.assertEqual(x[2]["intents"][-2]["held"],["heavy"])
             self.assertEqual(x[2]["intents"][-1]["held"],[])
             old=exported[0]
             old[0]=header("SAMPLE99",1,"1.0")

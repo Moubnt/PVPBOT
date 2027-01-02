@@ -70,7 +70,7 @@ def base_launcher():
             event = dict(kind="frame"''')
         s=replace(s,'        if not stats.get("released") or self.frames','''        self.footer.update(t_us=round(self.footer["t"]*1_000_000), result=stats.get("outcome","未判定"))
         if not stats.get("released") or self.frames''')
-    elif name in ('duel_assist', 'stop_light_execution'):
+    elif name in ('duel_assist', 'stop_light_execution', 'input_runtime'):
         # Use the same hotkey, lock and execution timing path as rebuild.py.
         return (SRC/'pvpbot2'/f'{name}.py').read_text(encoding='utf8')
     return s

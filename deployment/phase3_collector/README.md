@@ -15,6 +15,8 @@
 
 无法开始时，请确认只运行了一个游戏进程，游戏与采集器的权限匹配，游戏在前台。无需关闭系统保护。
 
+方向键预设使用 Shift 蹲伏、← 重击、→ 战技。如果游戏用 Shift 蹲伏，请勿套用 Shift + 鼠标预设。先在游戏内检查实际动作。
+
 右上角点 English 切换语言，点中文切回。软件会记住选择。下文快捷键以默认值为例。
 
 ## English
@@ -33,5 +35,7 @@
 If recording won't start, check that one game instance is running, the game and recorder have matching permissions and the game has focus. Leave system protections on.
 
 [构建和测试 · Build and test](BUILD.md) · [依赖说明 · Dependencies](依赖说明.md)
+
+The arrow preset uses Shift to crouch, Left for heavy attack and Right for skill. If Shift is crouch, avoid the Shift + mouse preset. Check actual moves in the game.
 
 Open `run.cmd` and click **English** in the header. Your choice is saved locally. Hotkeys below the title follow your bindings. LMB/RMB/MMB mean left/right/middle mouse button. X1/X2 are side buttons.

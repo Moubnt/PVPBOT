@@ -67,7 +67,7 @@ class StopGuard:
                 if self.quit_event.is_set():
                     self.reason = "关闭面板"
                 elif down(self.layout.stop):
-                    self.reason = "F10 手动停止"
+                    self.reason = "手动停止"
                 elif down(0x1B) or down(self.layout.map):
                     self.reason = "打开菜单或地图"
                 elif not foreground(self.pid):
@@ -117,18 +117,6 @@ def attach(pid):
         reader.close()
         raise Stopped("游戏进程已变化")
     return reader
-
-
-def verify_pool(pid):
-    from portable_binding import configure_pool
-    configure_pool(pid)
-    from .game_semantics import verify_game_semantics
-    info = verify_game_semantics(ROOT, manual_duel=True)
-    if (not info.get("verified") or not info.get("enabled")
-            or (info.get("loaded_game") or {}).get("pid") != pid
-            or not info.get("pool_edition")):
-        raise Stopped("请使用泳池 2.0.3 普通版或配套训练版")
-    return info["pool_edition"]["process_started"]
 
 
 def current_game_pid():
@@ -228,7 +216,37 @@ def wait_for_decision(deadline, previous, runtime, target, guard, stats, executi
             execution["overruns"] += 1
 
 
-def sample(adapter, runtime, target, seq, previous, deadline, guard, stats, recorder=None):
+class Timing:
+    """Measure real wall time. Never change sampling, action masks or scheduling."""
+    def __init__(self, report):
+        from collections import deque
+        self.window=deque(maxlen=30)
+        self.report=report
+        self.count=self.slow=self.late=0
+        self.peak=0.
+        self.warning=False
+
+    def measure(self, model, elapsed, interval):
+        self.count+=1
+        self.slow+=int(model>PERIOD)
+        late=elapsed>PERIOD or (interval or 0)>.040
+        self.late+=int(late)
+        self.peak=max(model,self.peak)
+        self.window.append((model,late))
+        if self.count%15 and model<.075 and elapsed<.075:return
+        slow=sum(x>PERIOD for x,_ in self.window)>=3 or model>=.075
+        lag=sum(y for _,y in self.window)>=3 or elapsed>=.075
+        self.warning|=slow or lag
+        label="CPU 推理超时，出招可能延迟" if slow else "对战循环延迟，请检查系统负载" if lag else "CPU 决策"
+        times=sorted(x for x,_ in self.window)
+        self.report("performance",(slow or lag,f"{label} · P90 {times[(9*len(times)-1)//10]*1000:.1f} / 33.3 ms"))
+
+    def summary(self):
+        return dict(samples=self.count,slow_decisions=self.slow,late_ticks=self.late,
+                    peak_decision_ms=round(self.peak*1000,3),warned=self.warning)
+
+
+def sample(adapter, runtime, target, seq, previous, deadline, guard, stats, recorder=None, timing=None):
     from .frozen_model_opponent import LifecycleObservation
     begin = time.perf_counter()
     slots = target.read()
@@ -257,14 +275,17 @@ def sample(adapter, runtime, target, seq, previous, deadline, guard, stats, reco
                missed_slots=0 if interval is None else max(0, round(interval/PERIOD)-1))
     import torch
     intent = {}
+    compute_time = None
     submitted_at = None
     source = stats["slot"]
     try:
         # The shared backend consumes each primary sample once, after hurt
         # arbitration. Only between-tick reads go to the execution hooks directly.
+        compute_start=time.perf_counter()
         adapter.observe(row, round_id=adapter.round_id, lifecycle=LifecycleObservation(end))
         with torch.inference_mode():
             intent = adapter.prepare(now=time.perf_counter(), deterministic=False, blocked=False)
+        compute_time=time.perf_counter()-compute_start
         if intent.get("release_required"):
             raise Stopped("模型请求释放输入")
         if intent.get("request"):
@@ -276,6 +297,8 @@ def sample(adapter, runtime, target, seq, previous, deadline, guard, stats, reco
             submitted_at = time.perf_counter()
             stats["submissions"] += 1
     finally:
+        if timing and compute_time is not None:
+            timing.measure(compute_time,time.perf_counter()-begin,interval)
         # Focus or lock can disappear after a valid read. Preserve the last
         # observation; a null submit_t never claims the decision was executed.
         if recorder is not None:
@@ -292,9 +315,13 @@ def collect(runtime, stats, recorder=None):
         if item["event"] == "key_event" and item["operation"] == "press":
             stats["presses"][item["key"]] += 1
         event = item["event"]
-        if event.startswith(("stop_light_", "guard_reset_light_")):
+        if event.startswith(("stop_light_", "guard_reset_light_", "run_return_light_")):
             events = stats.setdefault("execution_counts", {})
             events[event] = events.get(event, 0) + 1
+            if event=="stop_light_commitment_released":
+                reasons=stats.setdefault("stop_light_results",{})
+                name=str(item.get("reason","unknown"))
+                reasons[name]=reasons.get(name,0)+1
             if event.endswith(("_cancelled", "_rejected")):
                 reasons = stats.setdefault("execution_reasons", {})
                 name = str(item.get("reason", "unknown"))
@@ -320,22 +347,23 @@ def _frozen_duel_timing():
 
 @_frozen_duel_timing()
 def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=None,
-             out=OUTPUT, seed=None, pool_started=None, record=False, record_report=None):
+             out=OUTPUT, seed=None, process_started=None, record=False, record_report=None):
     """Bind once. Enter control only after both lock and environment are verified."""
     session = uuid.uuid4().hex
     stats = dict(version=agent.version, manifest=VERSIONS[agent.version], session=session, started=time.time(),
                  submissions=0, presses=Counter(), frames=0, armed=False, stopped="error")
+    timing=Timing(report)
     started = False
     recorder = None
     try:
         guard.check()
         slots = target.bind()
-        if pool_started is None:
-            verify_pool(guard.pid)
-        else:
+        if process_started is not None:
             import psutil
-            if psutil.Process(guard.pid).create_time() != pool_started:
+            if psutil.Process(guard.pid).create_time()!=process_started:
                 raise Stopped("游戏进程已变化")
+        elif runtime is None:
+            raise Stopped("游戏进程已变化")
         guard.check()
         target.verify()
         if runtime is None:
@@ -375,7 +403,7 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
                 raise Stopped("实测结束")
             runtime.heartbeat()
             seq = stats["frames"]
-            previous = sample(agent, runtime, target, seq, previous, deadline, guard, stats, recorder)
+            previous = sample(agent, runtime, target, seq, previous, deadline, guard, stats, recorder, timing)
             collect(runtime, stats, recorder)
             if seq % 10 == 0:
                 own, other = stats["last_hp"]
@@ -400,6 +428,11 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
             stats["released"] = not any((s["enabled"], s["held"], s["pending"], s["held_tactics"],
                                          stats.get("release_errors", True)))
         stats["ended"] = time.time()
+        stats["performance"]=timing.summary()
+        if stats["stopped"] in ("读取中断，已停止","动作已过期，已丢弃","观察时间不连续","观察连续迟到或数据不完整"):
+            report("performance",(True,"出招时序异常，已停控。请检查系统负载和游戏状态。"))
+        elif timing.warning:
+            report("performance",(True,f"上次对战出现延迟 · CPU 峰值 {timing.peak*1000:.1f} ms"))
         if started:
             terminal_hp = None
             if (stats.get("released") and stats.get("slot") and
@@ -423,6 +456,7 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
 
 
 def user_reason(reason):
+    if reason == "手动停止":return "F10 手动停止"
     if reason == "duel_actor_invalid_or_dead":
         return "角色已倒下或状态不可读"
     if reason.startswith("duel_"):
@@ -449,6 +483,10 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
     import psutil
     report("loading", f"正在验证并加载本机 V{session_config.version} 冻结模型。")
     agent = load_agent()
+    from probe_policy import benchmark
+    ms=benchmark.median_ms
+    label="CPU 推理较慢，出招可能延迟" if ms>=PERIOD*1000 else "CPU 推理自检"
+    report("performance",(ms>=PERIOD*1000,f"{label} · {ms:.1f} / 33.3 ms"))
     frames = agent.backend.frames
     report("frames", f"帧表 {frames.version}   ·   已载入   ·   {len(frames.raw_entries):,} 条动画")
     # Warm the read-only handle before accepting F11. A hotkey held during
@@ -456,7 +494,7 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
     layout = keys_for_session()
     held = down(layout.start)
     process = reader = None
-    report("loading", "模型已加载。请打开泳池 2.0.3 普通版或训练版，等待面板就绪。")
+    report("loading", "模型已加载，等待游戏。")
     try:
         while not quit_event.wait(.012):
             if reader is None:
@@ -465,15 +503,15 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
                              if (p.info["name"] or "").casefold() == "eldenring.exe"
                              and (p.info["num_threads"] or 0) > 0]
                     if len(games) != 1:
-                        report("loading", "请只打开一个泳池游戏窗口。")
+                        report("loading", "请只打开一个游戏窗口。")
                         quit_event.wait(.75)
                         continue
                     process = games[0]
                     pid = process.pid
-                    pool_started = verify_pool(pid)
+                    process_started = process.create_time()
                     reader = attach(pid)
                 except Exception as exc:
-                    report("loading", "等待泳池 2.0.3 就绪，正在自动重试。请确认版本、组件和游戏启动方式。")
+                    report("loading", "无法读取游戏，正在重试。请检查游戏是否启动及操作权限。")
                     quit_event.wait(3)
                     continue
                 held = down(layout.start)
@@ -493,7 +531,7 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
             try:
                 guard = StopGuard(pid, quit_event)
                 record = record_enabled is not None and record_enabled.is_set()
-                info = run_duel(agent, DuelTarget(reader), guard, report, pool_started=pool_started,
+                info = run_duel(agent, DuelTarget(reader), guard, report, process_started=process_started,
                                 record=record, record_report=record_report)
                 warning = "摘要未保存。" if info.get("summary_failed") else ""
                 if info["armed"]:

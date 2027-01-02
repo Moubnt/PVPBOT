@@ -113,6 +113,10 @@ def analysis(rows):
                 labels.append(dict(t_us=ticks[j],held=events[j]["held"]))
                 j+=1
             if not labels:skipped["missing"]+=1;continue
+            # Retain modifier state in the source recording for diagnosis only.
+            # Training should give the same label to Shift+LMB and a dedicated heavy key.
+            for intent in labels:
+                intent["held"]=[a for a in intent["held"] if a!="modifier"]
             sample.update(read_us=f["read_us"],intents=labels)
         else:
             if f.get("action") is None or f.get("submit_t") is None:

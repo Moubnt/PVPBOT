@@ -10,13 +10,13 @@ I wanted to train a reinforcement learning agent that could duel a human in *Eld
 
 ## Want to fight the bot?
 
-Download the Windows x64 ZIP you need from **Releases** in this repository and extract the entire archive. For a duel against the bot, both players need the game and the standard edition of the 泳池 2.0.3 mod (DenMaps 1.7.0-beta19). This is the setup we used for training and playtesting. The Runner checks it automatically. Join the private room and lock on to your opponent manually. To reproduce our matchup, two-hand a Cleanrot Knight's Sword with Flame Spear. The standalone PlayerCollector works without the mod.
+Download the Windows x64 ZIP you need from **Releases** in this repository and extract the entire archive. For a duel against the bot, both players need the game. Training used Pool 2.0.3. Runner 1.1 does not check the mod version. Game state and frame data must still be compatible. Join the private room and lock on to your opponent manually. To reproduce our matchup, two-hand a Cleanrot Knight's Sword with Flame Spear. The standalone PlayerCollector works without the mod.
 
 **Use these tools only in isolated private rooms with the informed consent of everyone involved.** Keep them out of official online play and matches with anyone who hasn't agreed to participate.
 
 | Who it's for | Package | How to start and stop |
 | --- | --- | --- |
-| The person running the bot on their PC | [PVPBOT-Runner](deployment/phase3_runner/README.md) | Open `代打面板.cmd`, choose a model and click **载入模型 (Load model)**. The first load prepares the frame data online. The panel detects the mod automatically. Once it shows **就绪 (Ready)**, lock on in the game. Press **F11** to start bot control and recording, then **F10** to stop both. |
+| The person running the bot on their PC | [PVPBOT-Runner](deployment/phase3_runner/README.md) | Open `代打面板.cmd`, choose a model and click **载入模型 (Load model)**. The first load prepares the frame data online. Runner 1.1 does not check the mod version. Once it shows **就绪 (Ready)**, lock on in the game. Press **F11** to start bot control and recording, then **F10** to stop both. |
 | Players who want to contribute their own gameplay data | [PVPBOT-PlayerCollector](deployment/phase3_collector/使用说明.md) | Optional. Once both players agree, press **F11** in the game to start a recording session. Press **F10** to stop and save. A session can span multiple duels and be exported as one ZIP. Human vs. human matches work too. |
 
 **Both models come in the same Runner ZIP.** Choose one from the dropdown before clicking **载入模型 (Load model)**.
@@ -28,7 +28,9 @@ To switch models, press **F10** to stop active play, click **卸载模型 (Unloa
 
 **If you just want to fight the bot, you don't need PlayerCollector.** The two tools work independently. There's no pairing code or match number to enter. Run only one tool per PC at a time. By default, the Runner starts recording when you press F11. To spar without recording the exchange, clear **对战时在本机保存模型数据 (Save model data locally during duels)** before you start.
 
-**Tools 1.1 are in playtesting.** The v2254 downloads still contain the older tools. Use the English / 中文 button in each new panel before loading or recording. Each app remembers its language locally.
+**Tools 1.1.** Choose files marked 1.1. The older v2254 assets lack these updates. Use the English / 中文 button in each new panel before loading or recording. Each app remembers its language locally.
+
+**Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate persistent delays. Model weights are unchanged. A stop-to-light attack now waits through a movement transition within the original timeout.
 
 **Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Controllers and mouse wheels are unsupported. Older builds lack this button.
 

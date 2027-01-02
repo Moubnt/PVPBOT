@@ -74,8 +74,7 @@ def playback(actor,rows,folder,record=True):
     keys,mutex=VirtualKeys(),VirtualMutex()
     runtime=da.InputRuntime(keys,exclusive_lock=mutex,full_tactics=True,retap_gap_s=.020,
         resource_tactics=bool(actor.backend.full_tactic_manager.resource_tactics))
-    with patch.object(da,'verify_pool',return_value=None):
-        info=da.run_duel(actor,Playback(rows),TestGuard(),lambda *a:None,
+    info=da.run_duel(actor,Playback(rows),TestGuard(),lambda *a:None,
                         runtime=runtime,seed=47,out=folder,record=record)
     assert (info['released'] and not mutex.locked and not keys.held and not keys.enabled)
     assert info['frames']==len(rows)-2,info
@@ -99,30 +98,76 @@ def playback(actor,rows,folder,record=True):
     return dict(version=actor.version,round=info['round'],frames=info['frames'],submitted=info['submissions'],
                 simulated_presses=keys.events,released=info['released'],record=info.get('recording'))
 
-def test_pool_paths():
-    files=json.loads(binding.checked(binding.ROOT/'configs/pool_files.json',binding.COMMON['configs/pool_files.json']))['files']
-    base=(Path.cwd()/'离线 测试'/'Mod folder').absolute()
-    required=[Path(x['path']) for x in files if x['require_loaded']]
-    paths=[base/r for r in required]
-    assert paths and binding.locate_pool(files,paths+[base/'unrelated.dll'])==base
-    for bad in ([],paths[1:],paths+[paths[0]],paths[:-1]+[base/'other'/required[-1]],
-                paths[:-1]+[base/required[-1].name]):
-        try:binding.locate_pool(files,bad)
-        except ValueError:pass
-        else:raise AssertionError('ambiguous or incomplete pool accepted')
-    from pvpbot2 import game_semantics,practice_pool
-    with patch.object(game_semantics,'_running_game_modules',return_value={'pid':7}):
-        try:binding.configure_pool(8)
-        except ValueError:pass
-        else:raise AssertionError('wrong process accepted')
-    assert practice_pool.pool_home is None and game_semantics.active_profile is None
+def test_stop_transition():
+    from types import SimpleNamespace
+    from pvpbot2.stop_light_execution import StopLightExecution
+    presses=[]
+    now=[0.]
+    rt=SimpleNamespace(clock=lambda:now[0],backend=SimpleNamespace(held=set()),
+        _pending={"light":"test"},_lease_ok=lambda:(True,"ok"),tap_s=.03,
+        _schedule=lambda *args:None,_emit=lambda *args,**kw:None,
+        _key=lambda *args:presses.append(args),_enabled=True,
+        _halt=threading.Event(),_tactic_epoch=1)
+    gate=StopLightExecution(rt)
+    gate.commitment={}
+    gate.wait=dict(request_id="test",source=dict(actor_id=1,sequence=1,sampled_at=0.),
+                   tactic_epoch=1,space_held=False,direct_idle=False,
+                   prefix_deadline_at=.25,scheduled_light_at=1/30)
+    for i,(body,phase) in enumerate([(10020110,.035),(10026020,0.),(10026020,.067),(10026020,.117)]):
+        now[0]=gate.wait["scheduled_light_at"]
+        gate.latest=dict(kind="allowed",body_animation_id=body,clock=dict(elapsed_s=phase),
+                         sequence=i+1,actor_id=1,sampled_at=now[0],oldest_slot_at=now[0])
+        gate.scheduled("stop_light_press","test")
+        assert len(presses)==int(i==3)
+    gate.scheduled("stop_light_press","test")
+    assert presses==[("press","light","test")]
+
+def test_direction_return():
+    from pvpbot2.input_runtime import ActionRequest
+    for case in ("transition","hurt","stale","running","turn","timeout","cancel"):
+        now=[1.]
+        keys=VirtualKeys()
+        keys.enable()
+        keys.held.add("space")
+        rt=da.InputRuntime(keys,exclusive_lock=VirtualMutex(),clock=lambda:now[0],full_tactics=True)
+        rt._enabled=True
+        def observe(body,phase):
+            rt._stop_light_execution.latest=dict(kind="allowed",body_animation_id=body,
+                sampled_at=now[0],oldest_slot_at=now[0],actor_id=1,clock=dict(elapsed_s=phase))
+        observe(10020210,.097)
+        rt._apply(ActionRequest("test",direction=8,tactic=2),1.,rt._tactic_epoch)
+        assert "light" not in keys.held and rt.try_execution_pending()
+        now[0]+=.04
+        if case!="stale":observe(10026020,.033)
+        if case=="hurt":rt._tactic_epoch+=1
+        if case=="turn":keys.held.discard("d")
+        if case=="timeout":now[0]+=1
+        if case=="cancel":rt._cancel_key_schedule("light","test","test")
+        rt._return_light_tick("test")
+        assert "light" not in keys.held
+        now[0]+=.1
+        observe(10020210 if case=="running" else 10026020,.117)
+        rt._return_light_tick("test")
+        count=keys.events
+        rt._return_light_tick("test")
+        assert keys.events==count
+        assert ("light" in keys.held)==(case in ("transition","running")),case
+        if "light" not in keys.held:assert "light" not in rt._pending
 
 def main():
-    test_pool_paths()
+    test_direction_return()
+    test_stop_transition()
+    checks=[]
+    timing=da.Timing(lambda _,data:checks.append(data))
+    for _ in range(15):timing.measure(.006,.009,1/30)
+    assert not checks[-1][0]
+    for _ in range(15):timing.measure(.042,.045,.046)
+    assert checks[-1][0] and timing.slow==15
+    for _ in range(30):timing.measure(.004,.006,.050)
+    assert checks[-1][0] and "循环" in checks[-1][1]
     import win32gui,win32process,pymem,pynput,psutil
     from pvpbot.memory.elden_ring import EldenRingMemoryReader
     from pvpbot.input.action_executor import ActionExecutor
-    from pvpbot2 import game_semantics,practice_pool
     assert binding.outcome([0,0])=='同归' and binding.outcome([0,1])=='玩家胜' and binding.outcome(None)=='未判定'
     try:binding.validate_actor(0)
     except ValueError:pass

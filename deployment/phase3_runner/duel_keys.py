@@ -33,8 +33,6 @@ def defaults(role):
     keys = dict(zip(LABELS, ("W","S","A","D","Space","F","Shift","鼠标左键","鼠标右键","←","→")))
     if role == "runner":
         keys.update(e="E",item4="4")
-    else:
-        keys.update(crouch="X",heavy="←|Shift+鼠标左键",skill="→|Shift+鼠标右键")
     return dict(keys,map="G",start="F11",stop="F10")
 
 def chord(text):
@@ -141,7 +139,7 @@ def editor(parent,folder,role,current):
     dlg.resizable(False,False)
     outer=ttk.Frame(dlg,padding=14)
     outer.pack(fill="both",expand=True)
-    ttk.Label(outer,text="按本机游戏里的键鼠设置填写，只保存在本软件目录。").pack(anchor="w")
+    ttk.Label(outer,text="请对照游戏填写。若 Shift 是蹲伏，请勿选 Shift + 鼠标预设。").pack(anchor="w")
     ttk.Label(outer,text="从列表选择，或输入组合键，例如 Shift+J。开始和停止可换其他 F 键。").pack(anchor="w",pady=(3,10))
     body=ttk.Frame(outer)
     body.pack(fill="x")
@@ -176,7 +174,7 @@ def editor(parent,folder,role,current):
         dlg.destroy()
     foot=ttk.Frame(outer)
     foot.pack(fill="x",pady=(15,0))
-    ttk.Button(foot,text="恢复旧版键位",command=lambda:fill(defaults(role))).pack(side="left")
+    ttk.Button(foot,text="方向键预设",command=lambda:fill(defaults(role))).pack(side="left")
     def combo():
         vals=defaults(role)
         vals.update(crouch="X",heavy="Shift+鼠标左键",skill="Shift+鼠标右键")
