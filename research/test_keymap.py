@@ -55,6 +55,7 @@ class KeyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):keys.read_layout(tmp,role)
     def test_invalid(self):
         for patch in [dict(left="W"),dict(heavy="F10"),dict(stop="F11"),dict(map="S"),
+                      dict(light="Ctrl+W"),dict(light="Ctrl+Space"),dict(heavy="Alt+J"),
                       dict(light=""),dict(heavy="W+L"),dict(skill="Alt+F4"),dict(jump="Esc"),
                       dict(skill="Shift+RMB",crouch="Shift"),dict(start="A")]:
             with self.assertRaises(ValueError):keys.Layout("player",dict(keys.defaults("player"),**patch))
@@ -76,6 +77,26 @@ class KeyTests(unittest.TestCase):
                 self.assertEqual(bot.executor.out[len(parts):],[("up",k) for k in reversed(parts)])
                 self.assertFalse(bot.held)
                 bot.executor.out.clear()
+    @unittest.skipUnless(sys.platform=="win32","Windows virtual key encoding")
+    def test_shift_keeps_physical_keys(self):
+        from pynput import keyboard
+        from pvpbot.input.action_executor import LOGICAL_KEYS
+        controller=keyboard.Controller()
+        original=keys.defaults("runner")
+        for key,action in keys.LOGICAL.items():
+            name=original[action]
+            if name in keys.MOUSE:continue
+            for down in (True,False):
+                self.assertEqual(controller._resolve(physical(name))._parameters(down),
+                                 controller._resolve(LOGICAL_KEYS[key])._parameters(down))
+        for shift in (True,False):
+            controller._update_modifiers(keyboard.Key.shift.value,shift)
+            for name in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
+                for down in (True,False):
+                    param=controller._resolve(physical(name))._parameters(down)
+                    self.assertEqual(param["wVk"],keys.VK[name])
+                    self.assertFalse(param["dwFlags"] & 4)
+
     def test_shared_and_interrupt(self):
         bot=model(keys.Layout("runner",preset("runner")))
         bot.press("light")
@@ -110,6 +131,21 @@ class KeyTests(unittest.TestCase):
         with self.assertRaises(End):g.actions()
         held.clear();g.foreground=lambda:None
         with self.assertRaises(End):g.actions()
+    def test_post_duel_reset(self):
+        for side in ("player","host"):
+            for observed,expected,result in (([2612,0],None,"本机胜"),([0,2612],None,"本机负"),
+                                             ([208,0],[208,0],"本机胜"),([0,0],[0,0],"同归"),
+                                             (None,None,"未判定")):
+                rows=[dict(kind="start",side=side,round=1),
+                      dict(kind="frame",seq=0,t_us=0,self={"hp":208},target={"hp":7}),
+                      dict(kind="end",frames=1,terminal_confirmed=observed is not None,
+                           terminal_hp=observed,reason="ended",max_poll_gap_us=0)]
+                status,_=review.analysis(rows)
+                self.assertEqual(status["observed_terminal_hp"],observed)
+                self.assertEqual(status["terminal_hp"],expected)
+                self.assertEqual(bool(status["terminal_hp_issue"]),expected!=observed)
+                self.assertEqual(status["result"],result)
+
     def test_trainable_export(self):
         from zipfile import ZipFile
         import gzip

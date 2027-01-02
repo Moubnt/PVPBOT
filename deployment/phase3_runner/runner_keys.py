@@ -5,10 +5,10 @@ from pvpbot2.input_runtime import LegacyInputBackend
 def physical(name):
     from pynput import keyboard,mouse
     from pvpbot.input.action_executor import LOGICAL_KEYS
-    # Preserve the original primitives on the released layout.
-    old=dict(W="w",A="a",S="s",D="d",F="jump",E="e",Shift="crouch",Space="space")
+    # A character key becomes a Unicode text event under Shift on Windows.
+    # Physical letters must keep the same VK on both edges of a chord.
+    old=dict(Shift="crouch",Space="space")
     if name in old:return LOGICAL_KEYS[old[name]]
-    if name=="4":return LOGICAL_KEYS["item4"]
     if name in MOUSE:
         return getattr(mouse.Button,{1:"left",2:"right",4:"middle",5:"x1",6:"x2"}[VK[name]])
     special={"↑":"up","↓":"down","←":"left","→":"right","Ctrl":"ctrl","Alt":"alt",

@@ -81,7 +81,16 @@ class Layout:
             prefixes.update(keys[:-1])
             if name in LABELS:
                 self.combat.append((name,tuple(VK[k] for k in keys)))
-        if "Alt" in used and "Tab" in used:
+        # Movement and sprint must stay independently held while attacking.
+        # LMB and Shift+LMB remain valid alternatives for attack actions.
+        needs_hold={"forward","back","left","right","sprint_roll","e","item4"}
+        owners={}
+        for keys,name in taken.items():
+            owners.setdefault(keys[-1],set()).add(name)
+        if any(len(names)>1 and needs_hold.intersection(names) for names in owners.values()):
+            raise ValueError("方向、冲刺和随身包需要独立按键，不能与其他动作共用组合键末键。")
+        if (("Alt" in used and used.intersection({"Tab","F4","Space"}))
+                or ("Ctrl" in used and used.intersection({"Tab","F4"}))):
             raise ValueError("请避开系统快捷键。")
         for k in prefixes:
             if (k,) in taken:

@@ -50,45 +50,7 @@ def validate_source(source):
         raise ValueError('invalid neutral-stop first-Light source')
 
 
-def _hurt_tail(previous, row, clock, public, slots):
-    """Carry only continuous, channel-specific evidence of the same prior hit.
-
-    This identifies a request that may WAIT. It never authorizes a key press.
-    Both public channels must independently clear before normal dispatch.
-    """
-    body = clock['animation_id']
-    own, foe = slots
-    pair = (own['local_id'], foe['local_id'], own['hp'])
-    stamp, seq = row['read_ended'], row['sequence']
-    if any(type(i) is not int for i in public):
-        return None
-    if body in SHARED_HURT_LIFECYCLE_IDS and public == (body, body):
-        return dict(animation=body, pair=pair, channels=(0, 1), ended=stamp,
-                    at=stamp, seq=seq, moving=False)
-    if not previous:
-        return None
-    prior = previous.get('hurt_tail')
-    if (not prior or prior['pair'] != pair or seq - prior['seq'] not in (0, 1)
-            or not 0 < stamp - prior['at'] <= MAX_SOURCE_AGE_S
-            or stamp - prior['ended'] > MAX_STOP_PREFIX_S):
-        return None
-    # Require a sampled entry into Run. A random public hit marker on
-    # locomotion, a clock hole or another actor cannot open this path.
-    if not prior['moving']:
-        if body != 10020210 or clock['elapsed_s'] > NEUTRAL_STOP_S * 1.5:
-            return None
-    elif body != 10020210 and body not in STOP_BODY_IDS and body != 10000000:
-        return None
-    old = prior['animation']
-    if any(i != old and i not in SOURCE_BODY_IDS | STOP_BODY_IDS for i in public):
-        return None
-    remaining = tuple(i for i, v in enumerate(public) if v == old)
-    if not remaining or not set(remaining).issubset(prior['channels']):
-        return None
-    return dict(prior, channels=remaining, moving=True, seq=seq, at=stamp)
-
-
-def observation(row, now, control_available, *, previous=None):
+def observation(row, now, control_available):
     invalid = dict(kind='invalid', reason='unreliable_stop_light_observation')
     if (not isinstance(row, dict) or type(row.get('sequence')) is not int
             or row['sequence'] < 0 or not finite(row.get('read_ended'))):
@@ -117,19 +79,9 @@ def observation(row, now, control_available, *, previous=None):
         return dict(base, kind='invalid', reason='observed_keys_changed')
     clock, errors = _clock(own, row['read_ended']), own.get('read_errors')
     identities = [own.get(key) for key in ('animation_a', 'animation_b', 'animation_internal_id')]
-    if any(type(i) is int and i in (60502, GUARD_BREAK_ID) for i in identities):
+    if any(type(identifier) is int and identifier in SHARED_HURT_LIFECYCLE_IDS | {60502, GUARD_BREAK_ID}
+           for identifier in identities):
         return dict(base, kind='invalid', reason='known_hurt_or_death_animation')
-    if any(type(i) is int and i in SHARED_HURT_LIFECYCLE_IDS for i in identities):
-        tail = None
-        if (clock and own.get('animation_speed') == 1. and isinstance(errors, dict)
-                and not CLOCK_ERRORS.intersection(errors)
-                and not {'animation_a', 'animation_b', 'hp'}.intersection(errors)
-                and own.get('animation_clock_companion') is None):
-            tail = _hurt_tail(previous, row, clock, tuple(identities[:2]), slots)
-        if tail:
-            base['hurt_tail'] = tail
-        if not tail or not tail['moving']:
-            return dict(base, kind='invalid', reason='known_hurt_or_death_animation')
     if (own.get('animation_speed') != 1. or not isinstance(errors, dict)
             or own.get('animation_clock_companion') is not None):
         return dict(base, **invalid)
@@ -252,22 +204,7 @@ class StopLightExecution:
     def observe(self, row, control_available):
         if self.commitment is not None and self.commitment['stage'] == 'fired':
             return self._observe_fired(row, control_available)
-        proof = observation(row, self.runtime.clock(), control_available, previous=self.latest)
-        # A fresh hit cannot be treated as a continuation of an already
-        # cleared tail. No second command, no re-arming after cancellation.
-        if self.wait is not None and self.wait.get('recovery_pair'):
-            slots = row.get('slots') if isinstance(row, dict) else None
-            if proof['kind'] == 'allowed':
-                own, foe = slots
-                pair = (own['local_id'], foe['local_id'], own['hp'])
-                public = proof['public_animation_ids']
-                if (pair != self.wait['recovery_pair']
-                        or (not proof.get('hurt_tail') and any(
-                            type(i) is not int or i not in SOURCE_BODY_IDS | STOP_BODY_IDS for i in public))
-                        or {'animation_a','animation_b','hp'}.intersection(own['read_errors'])):
-                    proof = dict(kind='invalid', reason='recovery_interrupted')
-            elif proof['kind'] == 'unknown':
-                proof = dict(kind='invalid', reason='recovery_clock_unavailable')
+        proof = observation(row, self.runtime.clock(), control_available)
         # Invalid proofs cancel immediately; an out-of-order read cannot revive
         # the wait. Valid reads are ordered by real read time, then sequence.
         if proof['kind'] == 'invalid':
@@ -317,8 +254,6 @@ class StopLightExecution:
             return 'source_or_actor_changed'
         if not 0 <= rt.clock() - proof['oldest_slot_at'] <= (MAX_SOURCE_AGE_S if initial else MAX_PROOF_AGE_S):
             return 'latest_source_stale'
-        if initial and proof.get('hurt_tail') and source['body_animation_id'] != 10020210:
-            return 'still_recovering_without_running_source'
         if initial and proof['body_animation_id'] != source['body_animation_id']:
             return 'source_animation_changed'
         if (initial and source['version'] == TRANSITION_VERSION
@@ -354,10 +289,6 @@ class StopLightExecution:
                          prefix_deadline_at=now + MAX_STOP_PREFIX_S,
                          space_held='space' in rt.backend.held,direct_idle=direct_idle,
                          idle_ready_since=None)
-        if self.latest.get('hurt_tail'):
-            self.wait['recovery_pair'] = self.latest['hurt_tail']['pair']
-            self.emit('stop_light_waiting_for_hurt_clear', request_id=request.request_id,
-                      sequence=source['sequence'], light_pressed=False)
         self.commitment.update(stage='waiting', stop_at=now,
                                scheduled_light_at=self.wait['scheduled_light_at'])
         rt._pending['light'] = request.request_id
@@ -408,10 +339,7 @@ class StopLightExecution:
         # 271/a860: RUN -> 22100 phase0 -> 26030 ignored a Light pulse
         # dispatched in 22100. It has no RightAttack window in the catalog;
         # keep this chosen request pending until an observed ready body.
-        # 10020110 can persist after direction-up, immediately before
-        # 10026020. A pulse here timed out both in training and live replay.
-        # Wait for a fresh ready observation within the same original bound.
-        ready = (body not in (10020210,10022100,10020110)
+        ready = (body not in (10020210,10022100)
                  and (body != 10000000 or phase >= NEUTRAL_STOP_S)
                  and (body not in (10026020,10026030)
                       or phase + NEUTRAL_STOP_S >= TRANSITION_LIGHT_CANCEL_S))
@@ -423,13 +351,6 @@ class StopLightExecution:
             # stop bodies retain their own earlier cancel opportunity.
             since = wait.get('idle_ready_since')
             ready = ready and since is not None and proof['sampled_at'] - since >= NEUTRAL_STOP_S
-        # Recovery never relaxes timing or allows attacking through hitstun.
-        # Keep the original neutral-stop budget even across multiple reads.
-        if proof.get('hurt_tail'):
-            ready = False
-        if wait.get('recovery_pair') and rt.clock() >= wait['prefix_deadline_at']:
-            self.cancel('recovery_prefix_expired')
-            return
         if not ready:
             if rt.clock() + STOP_RECHECK_S >= wait['prefix_deadline_at']:
                 self.cancel('stop_transition_not_ready_before_bound')

@@ -66,6 +66,10 @@ class Playback:
         self.pos+=1
         start=time.perf_counter()
         return [dict(s,sample_started=start,read_started=start,sample_ended=start,read_ended=start) for s in data]
+    def read_execution(self):
+        now=time.perf_counter()
+        return [dict(s,sample_started=now,read_started=now,sample_ended=now,read_ended=now)
+                for s in self.rows[self.pos-1]]
     def bind(self):return self.read()
     def verify(self):pass
     def terminal_hp(self,*args,**kwargs):return [117,0]
@@ -113,7 +117,7 @@ def test_stop_transition():
     gate.wait=dict(request_id="test",source=dict(actor_id=1,sequence=1,sampled_at=0.),
                    tactic_epoch=1,space_held=False,direct_idle=False,
                    prefix_deadline_at=.25,scheduled_light_at=1/30)
-    for i,(body,phase) in enumerate([(10020110,.035),(10026020,0.),(10026020,.067),(10026020,.117)]):
+    for i,(body,phase) in enumerate([(10020210,.035),(10026020,0.),(10026020,.067),(10026020,.117)]):
         now[0]=gate.wait["scheduled_light_at"]
         gate.latest=dict(kind="allowed",body_animation_id=body,clock=dict(elapsed_s=phase),
                          sequence=i+1,actor_id=1,sampled_at=now[0],oldest_slot_at=now[0])
@@ -122,40 +126,69 @@ def test_stop_transition():
     gate.scheduled("stop_light_press","test")
     assert presses==[("press","light","test")]
 
-def test_direction_return():
-    from pvpbot2.input_runtime import ActionRequest
-    for case in ("transition","hurt","stale","running","turn","timeout","cancel"):
-        now=[1.]
-        keys=VirtualKeys()
-        keys.enable()
-        keys.held.add("space")
-        rt=da.InputRuntime(keys,exclusive_lock=VirtualMutex(),clock=lambda:now[0],full_tactics=True)
-        rt._enabled=True
-        def observe(body,phase):
-            rt._stop_light_execution.latest=dict(kind="allowed",body_animation_id=body,
-                sampled_at=now[0],oldest_slot_at=now[0],actor_id=1,clock=dict(elapsed_s=phase))
-        observe(10020210,.097)
-        rt._apply(ActionRequest("test",direction=8,tactic=2),1.,rt._tactic_epoch)
-        assert "light" not in keys.held and rt.try_execution_pending()
-        now[0]+=.04
-        if case!="stale":observe(10026020,.033)
-        if case=="hurt":rt._tactic_epoch+=1
-        if case=="turn":keys.held.discard("d")
-        if case=="timeout":now[0]+=1
-        if case=="cancel":rt._cancel_key_schedule("light","test","test")
-        rt._return_light_tick("test")
-        assert "light" not in keys.held
-        now[0]+=.1
-        observe(10020210 if case=="running" else 10026020,.117)
-        rt._return_light_tick("test")
-        count=keys.events
-        rt._return_light_tick("test")
-        assert keys.events==count
-        assert ("light" in keys.held)==(case in ("transition","running")),case
-        if "light" not in keys.held:assert "light" not in rt._pending
+def test_execution_snapshot():
+    """Compare training runtime sources after normalizing platform newlines."""
+    import hashlib
+    expected = {'live_io': '06acde8bc399fe23aef5b46347d9bc44c4c73556872fc07e519ce4ba0b6a2eba',
+                'input_runtime': 'c65b864dd6d47563e39c1f954e7d4768d92f2b15d220353c3b06686f4dde06d0',
+                'stop_light_execution': 'ccd30cb76db70b3d6eab1ac0f16b735271921939ccdd3bc6fb26daecd07794e1',
+                'guard_reset_execution': 'fd913b5818b803d5485cbe5beb5fabcacfed8d034c45f01506827103f1940ab1',
+                'full_tactics': '80b4f0b67841ffcea9b6e1ecbd288a33a47cffefd9e64da6608526a30a797818',
+                'full_opponent_backend': '926ee1dd9d3269f1ff6003d3a29eb9676d840ac05863060f0f3a5fe0f9125d47',
+                'frozen_model_opponent': '31c204c7646bc2ab1c870597f0d80110e3bac8312846f7b53ed43f2521c5b75e'}
+    for name,digest in expected.items():
+        src=(Path(__file__).parent/'pvpbot2'/(name+'.py')).read_text(encoding='utf8')
+        if hashlib.sha256(src.encode()).hexdigest()!=digest:
+            raise RuntimeError('Execution snapshot mismatch: '+name)
+
+def test_sampler_clock():
+    from types import SimpleNamespace
+    calls=[]
+    counters=dict(checks=0,busy=0,delivered=0)
+    target=Playback([simulated(),simulated()])
+    first=target.bind()
+    start=time.perf_counter()
+    state={"enabled":True,"fault_reason":None}
+    runtime=SimpleNamespace(try_execution_pending=lambda:True,
+        combat_input_snapshot=lambda:dict(state),
+        observe_guard_reset_source=lambda row,**kw:calls.append(("guard",row["sequence"],kw)),
+        observe_stop_light_observation=lambda row,**kw:calls.append(("light",row["sequence"],kw)))
+    clock=da.PanelSampler(target,runtime,TestGuard(),counters)
+    row=dict(sequence=0,monotonic=start,read_ended=start,slots=first,mode="combat",
+             interval_s=None,input=clock.input_snapshot(),external_gap=False)
+    clock.latest=row
+    clock.rows=1
+    clock.human_read_completed=(0,start)
+    assert not clock.missed(0)
+    t=[start]
+    def sleep(dt):
+        t[0]+=dt
+    with patch.object(da.time,"perf_counter",lambda:t[0]):
+        clock._wait_with_execution_proofs(target,start+.012,clock=lambda:t[0],sleeper=sleep)
+        assert counters["delivered"]==1 and counters["earliest_probe_ms"]==5
+        assert clock.execution_deadline_skips==1 and target.pos==1
+        assert [x[:2] for x in calls]==[("guard",0),("light",0)]
+        assert not calls[0][2]["consume_result"]
+        state["dispatch_in_flight"]=dict(key="light")
+        clock._wait_with_execution_proofs(target,start+.024,clock=lambda:t[0],sleeper=sleep)
+        assert len(calls)==2
+        clock._finish_human_read()
+        assert clock.missed(0) and clock.latest is row
+        # Simulate a completed read before publication of the new pair.
+        stats={"submissions":0}
+        backend=SimpleNamespace(sample=object(),step_count=0)
+        adapter=SimpleNamespace(current=None,backend=backend,round_id="test",
+                observe=lambda *a,**k:None, prepare=lambda **k:dict(request=True),
+                submit=lambda: (_ for _ in ()).throw(AssertionError("stale input")))
+        timing=da.Timing(lambda *_:None)
+        da.sample(adapter,target,0,TestGuard(),stats,None,timing,clock)
+        assert stats["late_cancelled"]==1 and not stats["submissions"] and timing.warning
+        assert backend.sample is None and backend.step_count==1 and clock.policy_pending is None
+    clock.close()
 
 def main():
-    test_direction_return()
+    test_sampler_clock()
+    test_execution_snapshot()
     test_stop_transition()
     checks=[]
     timing=da.Timing(lambda _,data:checks.append(data))
@@ -165,6 +198,14 @@ def main():
     assert checks[-1][0] and timing.slow==15
     for _ in range(30):timing.measure(.004,.006,.050)
     assert checks[-1][0] and "循环" in checks[-1][1]
+    assert "50.0" in checks[-1][1] and timing.loop_warning
+    timing=da.Timing(lambda _,data:checks.append(data))
+    for _ in range(3):timing.measure(.040,.042,.043)
+    assert checks[-1][0] and "40.0" in checks[-1][1] and timing.cpu_warning
+    for _ in range(42):timing.measure(.005,.008,1/30)
+    assert not checks[-1][0]
+    timing.measure(.082,.085,.033)
+    assert checks[-1][0] and "82.0" in checks[-1][1]
     import win32gui,win32process,pymem,pynput,psutil
     from pvpbot.memory.elden_ring import EldenRingMemoryReader
     from pvpbot.input.action_executor import ActionExecutor

@@ -1,4 +1,4 @@
-"""Private duels. Hotkeys stay dormant until the model and pool are verified."""
+"""Private duels. Hotkeys stay dormant until the model and game reader are ready."""
 import ctypes
 from ctypes import wintypes
 import os
@@ -258,6 +258,8 @@ class Panel:
                     self.root.destroy()
                     return
                 self.state('idle')
+                self.perf.set("载入时自动检测 CPU 性能")
+                self.perf_label.configure(fg=ACCENT)
                 if not self.frame_failed:self.frame_note.set(self.local_frames())
                 self.stop_btn.configure(state='disabled')
                 self.start_btn.configure(state='normal')

@@ -134,7 +134,7 @@ class DuelTarget:
         with self._access:
             return self._sample_locked(binding=binding, verify_only=verify_only)
 
-    def _sample_locked(self, *, binding=False, verify_only=False):
+    def _sample_locked(self, *, binding=False, verify_only=False, execution=False):
         try:
             if self._closed or binding != (self._actors is None):
                 raise DuelTargetError("duel_requires_new_start")
@@ -143,7 +143,12 @@ class DuelTarget:
             if verify_only:
                 self.source_slot = source
                 return
-            slots, _ = primary_pair(_PairReader(self._reader, actors, source), started)
+            reader = _PairReader(self._reader, actors, source)
+            if execution:
+                from .live_io import LiveSampler
+                slots = LiveSampler._read_slots(reader)
+            else:
+                slots, _ = primary_pair(reader, started)
             names = tuple(row["name"] for row in slots)
             if self._names is not None and names != self._names:
                 raise DuelTargetError("duel_actor_name_changed")
@@ -168,6 +173,11 @@ class DuelTarget:
     def read(self) -> list[dict]:
         """Take a fresh pair with original timestamps and logical slots 0/1."""
         return self._sample()
+
+    def read_execution(self) -> list[dict]:
+        """Apply the same lock and identity checks to a single auxiliary read."""
+        with self._access:
+            return self._sample_locked(execution=True)
 
     def verify(self) -> None:
         """Recheck identity and lock just before dispatch, without resampling HP."""

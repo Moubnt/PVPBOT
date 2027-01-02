@@ -11,7 +11,7 @@
 
 **采集范围**　仅在主动录制、游戏位于前台且锁定有效时，采集本机已配置的战斗动作和双方可见状态，包括血量、精力、动画与相对位置。看不到对手按键，不保存角色名，不录屏、不录音、不代打、不自动上传。
 
-**键位设置**　可以选择单键、鼠标侧键，也可填 Shift+鼠标左键。一个动作有两个键时用 | 分隔，如 ←|Shift+鼠标左键。地图键也要对应。F11/F10 有冲突可改为其他 F 键。录制期间不能改。只保存动作名，不导出键位文件。暂不支持手柄、滚轮和宏。
+**键位设置**　可以选择单键、鼠标侧键，也可填 Shift+鼠标左键。一个动作有两个键时用 | 分隔，如 ←|Shift+鼠标左键。方向和冲刺请用独立按键。地图键也要对应。F11/F10 有冲突可改为其他 F 键。录制期间不能改。只保存动作名，不导出键位文件。暂不支持手柄、滚轮和宏。
 
 无法开始时，请确认只运行了一个游戏进程，游戏与采集器的权限匹配，游戏在前台。无需关闭系统保护。
 
@@ -30,7 +30,7 @@
 
 **What's recorded?** During an active session, the tool samples your designated combat inputs and both fighters' visible state, including HP, stamina, animations and relative positions. The game must have focus and a valid target lock. The tool can't see your opponent's keys. It doesn't store character names, capture video or audio, control the game or upload your files.
 
-**Key bindings.** Select a key, a mouse button (including X1/X2), or enter a chord such as Shift+LMB. Separate two alternatives with |, e.g. Left|Shift+LMB. Match the map key too. You may change F11/F10 to other function keys. Edit only while idle. Exports include logical actions, not the local key map. No controller, wheel or macro support.
+**Key bindings.** Select a key, a mouse button (including X1/X2), or enter a chord such as Shift+LMB. Separate two alternatives with |, e.g. Left|Shift+LMB. Keep movement and sprint on independent keys. Match the map key too. You may change F11/F10 to other function keys. Edit only while idle. Exports include logical actions, not the local key map. No controller, wheel or macro support.
 
 If recording won't start, check that one game instance is running, the game and recorder have matching permissions and the game has focus. Leave system protections on.
 

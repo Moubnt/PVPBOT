@@ -333,7 +333,6 @@ class InputRuntime:
         self._state_lock = threading.RLock()
         # Frozen human capture only. The input scheduler remains the sole
         # writer, even while the OS mouse call is waiting for a reply.
-        self._return_light = None
         self.observe_mouse_dispatch = False
         self._mouse_dispatch_view = None
         self._drain_release = None
@@ -1013,43 +1012,6 @@ class InputRuntime:
         self._emit('blue_flask_dispatched', request_id=request_id, lead_s=.010,
                    tap_s=self.tap_s, animation_confirmation='required_upstream')
 
-    def _return_light_tick(self, request_id):
-        # The game can still report Run on the first frame after WASD-up.
-        # Preserve the new direction and one sampled Light, never retry a pulse.
-        from .stop_light_execution import (MAX_PROOF_AGE_S, MAX_STOP_PREFIX_S,
-            STOP_RECHECK_S, NEUTRAL_STOP_S, TRANSITION_LIGHT_CANCEL_S)
-        saved=self._return_light
-        if saved is None or saved[0]!=request_id or self._pending.get("light")!=request_id:
-            return
-        _,started,epoch,actor,heading=saved
-        now=self.clock()
-        proof=self._stop_light_execution.latest or {}
-        reason=None
-        if (self._halt.is_set() or epoch!=self._tactic_epoch or
-                self.backend.held!=heading or set(self._pending)!={"light"}):
-            reason="changed_controls"
-        elif now-started>=MAX_STOP_PREFIX_S:
-            reason="expired"
-        elif (proof.get("kind")!="allowed" or proof.get("actor_id")!=actor
-                or proof.get("hurt_tail") or not 0<=now-proof["oldest_slot_at"]<=MAX_PROOF_AGE_S):
-            reason="invalid_or_stale"
-        if reason:
-            self._return_light=None
-            self._pending.pop("light",None)
-            self._emit("run_return_light_cancelled",request_id=request_id,reason=reason)
-            return
-        body=proof["body_animation_id"]
-        phase=proof["clock"]["elapsed_s"]
-        if (proof["sampled_at"]-started>=NEUTRAL_STOP_S and
-            (body==10020210 or (body in (10026020,10026030)
-                              and phase+NEUTRAL_STOP_S>=TRANSITION_LIGHT_CANCEL_S))):
-            self._return_light=None
-            self._key("press","light",request_id)
-            self._schedule(self.clock()+self.tap_s,"release","light",request_id)
-            self._emit("run_return_light_fired",request_id=request_id,body=body)
-        else:
-            self._schedule(now+STOP_RECHECK_S,"return_light","light",request_id)
-
     def _apply(self, request: ActionRequest, queued_at: float, tactic_epoch: int) -> None:
         with self._state_lock:
             if not self._enabled or self._halt.is_set():
@@ -1109,11 +1071,6 @@ class InputRuntime:
                 # at which the already-up condition is verified by this owner.
                 space_released_at = self.clock()
             target = frozenset(DIRECTIONS[request.direction])
-            proof=self._stop_light_execution.latest or {}
-            return_light=(request.tactic==Tactic.LIGHT and target and request.sprint==0
-                and self.backend.held=={"space"} and not self._pending
-                and proof.get("kind")=="allowed" and proof.get("body_animation_id")==10020210
-                and not proof.get("hurt_tail") and 0<=self.clock()-proof["sampled_at"]<=.025)
             for key in ("w", "a", "s", "d"):
                 if key in self.backend.held and key not in target:
                     self._key("release", key, request.request_id)
@@ -1164,15 +1121,7 @@ class InputRuntime:
                     if guarded_wait:
                         self._begin_guard_roll_walk(request, space_released_at, already_up=already_up_guarded)
                     else:
-                        if return_light:
-                            self._pending["light"]=request.request_id
-                            start=self.clock()
-                            self._return_light=(request.request_id,start,tactic_epoch,
-                                                proof["actor_id"],frozenset(self.backend.held))
-                            self._schedule(start+.010,"return_light","light",request.request_id)
-                            self._emit("run_return_light_scheduled",request_id=request.request_id)
-                        else:
-                            self._pulse(key, request.request_id, retap=bool(was_running))
+                        self._pulse(key, request.request_id, retap=bool(was_running))
             self._emit("action_dispatched", request_id=request.request_id,
                        queue_delay_s=self.clock() - queued_at,
                        held_after=sorted(self.backend.held), pending=dict(self._pending))
@@ -1242,9 +1191,6 @@ class InputRuntime:
                     planned, _, operation, key, request_id, release_after_s = scheduled
                     with self._state_lock:
                         if self._pending.get(key) != request_id or not self._enabled:
-                            continue
-                        if operation=="return_light":
-                            self._return_light_tick(request_id)
                             continue
                         if operation.startswith('stop_light_'):
                             self._stop_light_execution.scheduled(operation, request_id)
@@ -1539,9 +1485,7 @@ class InputRuntime:
         try:
             return bool(self._enabled and not self._halt.is_set() and not self.fault_reason
                         and (self._guard_reset_execution.wait is not None
-                             or self._stop_light_execution.wait is not None
-                             or (self._return_light is not None and
-                                 self._pending.get("light")==self._return_light[0])))
+                             or self._stop_light_execution.wait is not None))
         finally:
             self._state_lock.release()
 

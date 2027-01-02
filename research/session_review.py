@@ -81,6 +81,19 @@ def analysis(rows):
     if terminal is not None:
         require(len(terminal)==2 and all(type(n) is int and n>=0 for n in terminal) and 0 in terminal)
         result="同归" if not any(terminal) else "本机胜" if terminal[1]==0 else "本机负"
+    # A private arena may respawn the survivor before the terminal read.
+    # Keep the actual zero-HP observation for outcome verification, but do
+    # not turn a late heal/reset into a reliable margin or a damage target.
+    observed_terminal=terminal
+    terminal_issue=None
+    if terminal is not None:
+        previous=hp(frames[-1])
+        if any(type(n) is not int or n<0 for n in previous):
+            terminal_issue="invalid_last_live_hp"
+        elif any(a>b for a,b in zip(terminal,previous)):
+            terminal_issue="hp_increased_after_last_live_frame"
+        if terminal_issue:
+            terminal=None
     events=sorted((x for x in rows if x["kind"] in ("intent","key")),key=lambda x:x["t_us"])
     times=[f["t_us"] for f in frames]
     ticks=[x["t_us"] for x in events]
@@ -130,6 +143,7 @@ def analysis(rows):
     status=dict(side=side,segment=h["round"],frames=len(frames),samples=len(samples),
                 skipped=dict(skipped),events=len(events),gaps_us=gaps,
                 initial_hp=hp(frames[0]),last_live_hp=hp(frames[-1]),terminal_hp=terminal,
+                observed_terminal_hp=observed_terminal,terminal_hp_issue=terminal_issue,
                 result=result,reason=end["reason"],hp_changes=history)
     if side=="player":status.update(max_poll_gap_us=end["max_poll_gap_us"])
     return status,samples

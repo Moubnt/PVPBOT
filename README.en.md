@@ -30,7 +30,7 @@ To switch models, press **F10** to stop active play, click **卸载模型 (Unloa
 
 **Tools 1.1.** Choose files marked 1.1. The older v2254 assets lack these updates. Use the English / 中文 button in each new panel before loading or recording. Each app remembers its language locally.
 
-**Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate persistent delays. Model weights are unchanged. A stop-to-light attack now waits through a movement transition within the original timeout.
+**Performance.** Runner checks CPU inference time on load and tracks decision time and sampling intervals during play. Red warnings indicate persistent delays. Model weights are unchanged. V2254 uses the training input scheduler and retains its original timing and cancellation rules for stop-to-light attacks.
 
 **Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Controllers and mouse wheels are unsupported. Older builds lack this button.
 

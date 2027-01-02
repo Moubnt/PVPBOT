@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 import secrets
 import time
+import threading
+from .live_io import LiveSampler, validate_sampling_period
 import uuid
 
 from .duel_target import DuelTarget, DuelTargetError
@@ -160,62 +162,6 @@ def check_spacing(adapter, slots, end, seq, stats):
     stats["history_restarts"] = stats.get("history_restarts", 0) + 1
 
 
-def wait_for_decision(deadline, previous, runtime, target, guard, stats, execution,
-                      *, clock=time.perf_counter, sleeper=time.sleep):
-    """Supply pending Light execution with fresh observations between policy ticks.
-
-    Same 5 ms checks and read reserve as the original control sampler. A probe
-    never advances policy history, consumes results, or samples an action.
-    """
-    next_check = clock() + .005
-    while True:
-        now = clock()
-        if now >= deadline:
-            return
-        if now < next_check:
-            sleeper(min(.005, next_check - now, deadline - now))
-            continue
-        guard.check()
-        next_check = now + .005
-        execution["checks"] += 1
-        pending = runtime.try_execution_pending()
-        if pending is None:
-            execution["busy"] += 1
-        if not pending:
-            continue
-        if deadline - clock() <= execution["read_budget"] + .001:
-            execution["deadline_skips"] += 1
-            while True:
-                remaining = deadline - clock()
-                if remaining <= 0:
-                    return
-                sleeper(min(.005, remaining))
-                guard.check()
-        began = clock()
-        slots = target.read()
-        ended = clock()
-        state = runtime.combat_input_snapshot()
-        guard.check()
-        if clock() - previous > .075:
-            raise Stopped("执行观察已过期，已停止")
-        if not state["enabled"] or state["fault_reason"]:
-            raise Stopped(state["fault_reason"] or "控制权已释放")
-        state.update(control_owner="policy", maintenance_held=[])
-        row = dict(sequence=stats["frames"] - 1, execution_sequence=execution["reads"],
-                   execution_only=True, trainable=False, monotonic=began,
-                   read_ended=ended, slots=slots, input=state, mode="combat",
-                   external_gap=False, primary_deadline=deadline)
-        execution["reads"] += 1
-        if not state.get("dispatch_in_flight"):
-            runtime.observe_guard_reset_source(row, control_available=True, consume_result=False)
-            runtime.observe_stop_light_observation(row, control_available=True)
-            execution["delivered"] += 1
-        completed = clock()
-        execution["read_budget"] = max(execution["read_budget"], (completed - began) * 1.25)
-        if completed > deadline:
-            execution["overruns"] += 1
-
-
 class Timing:
     """Measure real wall time. Never change sampling, action masks or scheduling."""
     def __init__(self, report):
@@ -223,60 +169,203 @@ class Timing:
         self.window=deque(maxlen=30)
         self.report=report
         self.count=self.slow=self.late=0
-        self.peak=0.
-        self.warning=False
+        self.peak=self.peak_tick=0.
+        self.warning=self.cpu_warning=self.loop_warning=False
+        self.showing=None
 
-    def measure(self, model, elapsed, interval):
+    def measure(self, model, elapsed, interval, *, missed=False):
         self.count+=1
         self.slow+=int(model>PERIOD)
-        late=elapsed>PERIOD or (interval or 0)>.040
+        late=missed or elapsed>PERIOD or (interval or 0)>.040
         self.late+=int(late)
         self.peak=max(model,self.peak)
-        self.window.append((model,late))
-        if self.count%15 and model<.075 and elapsed<.075:return
-        slow=sum(x>PERIOD for x,_ in self.window)>=3 or model>=.075
-        lag=sum(y for _,y in self.window)>=3 or elapsed>=.075
+        tick=max(elapsed,interval or 0)
+        self.peak_tick=max(tick,self.peak_tick)
+        self.window.append((model,tick,late))
+        # Warn on the third missed budget even during short sessions.
+        # Formatting and reporting stay out of the normal per-frame path.
+        if not late and model<=PERIOD and self.count%15:return
+        slow=(missed and model>PERIOD) or model>=.075 or sum(x>PERIOD for x,_,_ in self.window)>=3
+        lag=missed or tick>=.075 or sum(y for _,_,y in self.window)>=3
+        mode="cpu" if slow else "loop" if lag else "ok"
+        if mode==self.showing and self.count%15 and tick<.075 and model<.075:return
+        if mode=="ok" and self.count%15:return
+        self.showing=mode
+        self.cpu_warning|=slow
+        self.loop_warning|=lag and not slow
         self.warning|=slow or lag
-        label="CPU 推理超时，出招可能延迟" if slow else "对战循环延迟，请检查系统负载" if lag else "CPU 决策"
-        times=sorted(x for x,_ in self.window)
-        self.report("performance",(slow or lag,f"{label} · P90 {times[(9*len(times)-1)//10]*1000:.1f} / 33.3 ms"))
+        if slow:
+            label="CPU 推理超时，出招可能延迟"
+            metric="峰值"
+            value=max(x for x,_,_ in self.window)
+        elif lag:
+            label="对战循环延迟，请检查系统负载"
+            metric="循环峰值"
+            value=max(y for _,y,_ in self.window)
+        else:
+            label="CPU 决策"
+            metric="P90"
+            value=sorted(x for x,_,_ in self.window)[(9*len(self.window)-1)//10]
+        self.report("performance",(slow or lag,f"{label} · {metric} {value*1000:.1f} / 33.3 ms"))
 
     def summary(self):
         return dict(samples=self.count,slow_decisions=self.slow,late_ticks=self.late,
-                    peak_decision_ms=round(self.peak*1000,3),warned=self.warning)
+                    peak_decision_ms=round(self.peak*1000,3),peak_loop_ms=round(self.peak_tick*1000,3),
+                    warned=self.warning,cpu_warning=self.cpu_warning,loop_warning=self.loop_warning)
 
 
-def sample(adapter, runtime, target, seq, previous, deadline, guard, stats, recorder=None, timing=None):
+class _ProofStats:
+    """Consume the sampler's auxiliary journal in memory, keeping only timing counters."""
+    def __init__(self, guard, counters):
+        self.guard, self.counters = guard, counters
+
+    def check(self):
+        self.guard.check()
+
+    def enqueue(self, _encoded, *, sequence, observed_at):
+        self.counters["reads"] = sequence + 1
+
+
+class PanelSampler(LiveSampler):
+    """Use the frozen human-duel clock with a bound target and no raw training journal.
+
+    A single sampler owns primary and execution reads. The policy worker consumes
+    each published primary once. Keep the learner's cutoff at read completion,
+    before snapshotting keys and before handing the next primary to the worker.
+    """
+    def __init__(self, target, runtime, guard, counters):
+        # The standalone app has neither a training output directory nor HP
+        # micro-sampling. Do not create the learner's raw sample/log writers.
+        self.runtime, self.guard, self.target = runtime, guard, target
+        self.counters = counters
+        self.latest = self.error = self.thread = self.human_read_completed = None
+        self.condition = threading.Condition()
+        self.stop_event = threading.Event()
+        self.rows = self.execution_rows = 0
+        self.mode = "combat"
+        self.period_s, self.max_gap_s = validate_sampling_period(PERIOD)
+        self.execution_period_s, self.execution_read_budget_s = .005, .002
+        self.execution_deadline_skips = self.execution_deadline_overruns = 0
+        self.track_human_dispatch = self.human_handoff = True
+        self.policy_claimed = self.policy_pending = None
+        self.execution_log_writer = _ProofStats(guard, counters)
+
+    def input_snapshot(self):
+        state = self.runtime.combat_input_snapshot()
+        self.guard.check()
+        if not state["enabled"] or state["fault_reason"]:
+            raise Stopped("控制权已释放")
+        state.update(control_owner="policy", maintenance_held=[])
+        return state
+
+    def execution_pending(self):
+        self.counters["checks"] += 1
+        pending = self.runtime.try_execution_pending()
+        if pending is None:
+            self.counters["busy"] += 1
+        return pending
+
+    def _read_slots(self, reader):
+        # The auxiliary path must not enter primary clock retries.
+        return reader.read_execution()
+
+    def execution_observer(self, row):
+        self.guard.check()
+        if time.perf_counter() - self.latest["monotonic"] > .075:
+            raise Stopped("执行观察已过期，已停止")
+        if row["input"].get("dispatch_in_flight") or self.stop_event.is_set():
+            return
+        self.runtime.observe_guard_reset_source(row, control_available=True, consume_result=False)
+        self.runtime.observe_stop_light_observation(row, control_available=True)
+        self.counters["delivered"] += 1
+        lag = (row["monotonic"] - row["policy_read_ended"]) * 1000
+        self.counters["earliest_probe_ms"] = min(self.counters.get("earliest_probe_ms", 1e6), round(lag, 3))
+
+    def _run(self):
+        previous = None
+        deadline = time.perf_counter()
+        try:
+            while not self.stop_event.is_set():
+                handoff = self._handoff(previous, deadline)
+                if self.stop_event.is_set():
+                    return
+                self.guard.check()
+                started = time.perf_counter()
+                slots = self.target.read()
+                ended = self._finish_human_read()
+                self.execution_read_budget_s = max(.002, self.execution_read_budget_s*.75, (ended-started)*1.25)
+                state = self.input_snapshot()
+                interval = None if previous is None else started-previous
+                if time.perf_counter()-started > .075 or (interval is not None and interval > .100):
+                    raise Stopped("读取中断，已停止")
+                row = dict(sequence=self.rows, monotonic=started, read_ended=ended,
+                           wall_time=time.time(), slots=slots, input=state, mode=self.mode,
+                           external_gap=False, interval_s=interval, human_policy_handoff_s=handoff,
+                           deadline_lateness_s=max(0., started-deadline),
+                           missed_slots=0 if interval is None else max(0, round(interval/PERIOD)-1))
+                with self.condition:
+                    self.latest = row
+                    self.rows += 1
+                    self.condition.notify_all()
+                previous = started
+                deadline = self._next_deadline(deadline, started, time.perf_counter(), row)
+                self._wait_with_execution_proofs(self.target, deadline)
+        except BaseException as exc:
+            with self.condition:
+                self.error = exc
+                self.stop_event.set()
+                self.condition.notify_all()
+
+    def start(self):
+        self.thread = threading.Thread(target=self._run, name="fixed_game_sampler", daemon=True)
+        self.thread.start()
+
+    def take(self, seq):
+        with self.condition:
+            if not self.condition.wait_for(lambda: self.error or self.rows > seq, timeout=.25):
+                raise Stopped("读取中断，已停止")
+            if self.error:
+                raise self.error
+            if self.latest["sequence"] != seq:
+                raise Stopped("观察时间不连续")
+            self.policy_pending = self.policy_claimed = seq
+            return self.latest
+
+    def missed(self, seq):
+        with self.condition:
+            if self.error:
+                raise self.error
+            return self.human_dispatch_cutoff(seq) is not None
+
+    def close(self):
+        self.stop_event.set()
+        if self.thread is not None and self.thread.ident is not None:
+            self.thread.join(timeout=1)
+            if self.thread.is_alive():
+                raise ReleaseFailure("采样线程未结束，请关闭面板")
+        self.counters.update(read_budget=self.execution_read_budget_s,
+                             deadline_skips=self.execution_deadline_skips, overruns=self.execution_deadline_overruns)
+
+
+def sample(adapter, target, seq, guard, stats, recorder, timing, sampler):
     from .frozen_model_opponent import LifecycleObservation
-    begin = time.perf_counter()
-    slots = target.read()
-    end = time.perf_counter()
-    wall = time.time()
-    state = runtime.combat_input_snapshot()
+    row = dict(sampler.take(seq), mode="opponent")
+    begin, end = row["monotonic"], row["read_ended"]
+    interval, slots = row["interval_s"], row["slots"]
     guard.check()
-    interval = None if previous is None else begin - previous
-    if time.perf_counter() - begin > .075 or (interval is not None and interval > .100):
+    if time.perf_counter()-begin > .075:
         raise Stopped("读取中断，已停止")
-    if not state["enabled"] or state["fault_reason"]:
-        raise Stopped(state["fault_reason"] or "控制权已释放")
     check_spacing(adapter, slots, end, seq, stats)
-    if "execution_probes" in stats:
-        probe = stats["execution_probes"]
-        probe["read_budget"] = max(.002, probe["read_budget"] * .75, (end - begin) * 1.25)
-    state.update(control_owner="policy", maintenance_held=[])
     hp = [s["hp"] for s in slots]
     stats.setdefault("initial_hp", hp)
     stats["last_hp"] = hp
-    stats["slot"] = target.source_slot
+    stats["slot"] = slots[1].get("source_slot", target.source_slot)
     stats["frames"] = seq + 1
-    row = dict(sequence=seq, monotonic=begin, read_ended=end, wall_time=wall,
-               slots=slots, input=state, mode="opponent", external_gap=False,
-               interval_s=interval, deadline_lateness_s=max(0., begin-deadline),
-               missed_slots=0 if interval is None else max(0, round(interval/PERIOD)-1))
     import torch
     intent = {}
     compute_time = None
     submitted_at = None
+    missed = False
     source = stats["slot"]
     try:
         # The shared backend consumes each primary sample once, after hurt
@@ -293,18 +382,29 @@ def sample(adapter, runtime, target, seq, previous, deadline, guard, stats, reco
             guard.check()
             if time.perf_counter() - begin > .075:
                 raise Stopped("动作已过期，已丢弃")
+            missed = sampler.missed(seq)
+            if missed:
+                # The next primary read has already closed this decision's
+                # admission window. Match the frozen learner's cancellation.
+                backend = adapter.backend
+                if getattr(backend, "roll_turn_option", None) is not None:
+                    backend.roll_turn_option.reset()
+                backend.sample = None
+                backend.step_count += 1
+                stats["late_cancelled"] = stats.get("late_cancelled", 0) + 1
+                return
             adapter.submit()
             submitted_at = time.perf_counter()
             stats["submissions"] += 1
     finally:
+        sampler.policy_pending = None
         if timing and compute_time is not None:
-            timing.measure(compute_time,time.perf_counter()-begin,interval)
+            timing.measure(compute_time,time.perf_counter()-begin,interval,missed=missed)
         # Focus or lock can disappear after a valid read. Preserve the last
         # observation; a null submit_t never claims the decision was executed.
         if recorder is not None:
             recorder.frame(row, intent.get("decision"), submitted_at, source,
                            stats.get("last_jitter_frame") == seq)
-    return begin
 
 
 
@@ -316,6 +416,14 @@ def collect(runtime, stats, recorder=None):
             stats["presses"][item["key"]] += 1
         event = item["event"]
         if event.startswith(("stop_light_", "guard_reset_light_", "run_return_light_")):
+            # Local diagnostic only. Preserve the causal action index instead
+            # of attributing a late cancellation to the current decision.
+            from .duel_recording import _action_number
+            trace=stats.setdefault("execution_trace",[])
+            if len(trace)<512:
+                trace.append(dict(action=_action_number(item.get("request_id")),
+                                  event=event,reason=item.get("reason") or item.get("cancel_reason"),
+                                  frame_count=stats.get("frames")))
             events = stats.setdefault("execution_counts", {})
             events[event] = events.get(event, 0) + 1
             if event=="stop_light_commitment_released":
@@ -354,6 +462,7 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
                  submissions=0, presses=Counter(), frames=0, armed=False, stopped="error")
     timing=Timing(report)
     started = False
+    sampler = None
     recorder = None
     try:
         guard.check()
@@ -389,26 +498,22 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
                     record_report("记录未保存 · 无法启动写入")
         if fight:
             fight()
-        deadline = time.perf_counter()
-        previous = None
         execution = dict(read_budget=.002, checks=0, reads=0, delivered=0,
                          busy=0, deadline_skips=0, overruns=0)
         stats["execution_probes"] = execution
+        sampler = PanelSampler(target, runtime, guard, execution)
+        sampler.start()
         while True:
             guard.check()
-            if previous is not None:
-                wait_for_decision(deadline, previous, runtime, target, guard, stats, execution)
-                guard.check()
             if check and check():
                 raise Stopped("实测结束")
             runtime.heartbeat()
             seq = stats["frames"]
-            previous = sample(agent, runtime, target, seq, previous, deadline, guard, stats, recorder, timing)
+            sample(agent, target, seq, guard, stats, recorder, timing, sampler)
             collect(runtime, stats, recorder)
             if seq % 10 == 0:
                 own, other = stats["last_hp"]
                 report("active", f"正在接管　我方 {own} HP　对方 {other} HP\n按 F10 立即交还控制。")
-            deadline = max(deadline + PERIOD, previous + .5 * PERIOD)
     except (Stopped, DuelTargetError) as exc:
         stats["stopped"] = guard.reason or str(exc)
     except BaseException as exc:
@@ -418,7 +523,13 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
     finally:
         if started:
             try:
-                runtime.close(stats["stopped"])
+                if sampler is not None:
+                    sampler.stop_event.set()
+                try:
+                    runtime.close(stats["stopped"])
+                finally:
+                    if sampler is not None:
+                        sampler.close()
             except Exception as exc:
                 if recorder is not None:
                     recorder.finish(stats)
@@ -429,17 +540,23 @@ def run_duel(agent, target, guard, report, *, check=None, fight=None, runtime=No
                                          stats.get("release_errors", True)))
         stats["ended"] = time.time()
         stats["performance"]=timing.summary()
-        if stats["stopped"] in ("读取中断，已停止","动作已过期，已丢弃","观察时间不连续","观察连续迟到或数据不完整"):
+        if stats["stopped"] in ("读取中断，已停止","动作已过期，已丢弃","观察时间不连续","观察连续迟到或数据不完整","执行观察已过期，已停止"):
             report("performance",(True,"出招时序异常，已停控。请检查系统负载和游戏状态。"))
-        elif timing.warning:
+        elif timing.cpu_warning:
             report("performance",(True,f"上次对战出现延迟 · CPU 峰值 {timing.peak*1000:.1f} ms"))
+        elif timing.loop_warning:
+            report("performance",(True,f"上次对战出现延迟 · 循环峰值 {timing.peak_tick*1000:.1f} ms"))
         if started:
             terminal_hp = None
             if (stats.get("released") and stats.get("slot") and
                     stats["stopped"] in ("duel_not_locked", "duel_actor_invalid_or_dead")
                     and hasattr(target, "terminal_hp")):
                 terminal_hp = target.terminal_hp(stats["slot"], available=lambda: guard.lease()[0])
+            # Preserve the raw terminal read and the observed zero for the
+            # outcome. A post-duel heal cannot establish the winning margin.
             stats.update(terminal_hp=terminal_hp, outcome=outcome(terminal_hp))
+            if terminal_hp is not None and stats.get("last_hp"):
+                stats["terminal_hp_increased"]=any(x>y for x,y in zip(terminal_hp,stats["last_hp"]))
             if recorder is not None:
                 stats["recording"] = recorder.finish(stats, terminal_hp)
         try:
