@@ -7,11 +7,19 @@ from contextlib import contextmanager
 import threading
 import time
 import uuid
+from pathlib import Path
+
+if Path(__file__).resolve().parent.name=="app":
+    import duel_keys
+else:
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"phase3_runner"))
+    import duel_keys
 
 from duel_data import (ACTIONS, LOCAL, MAX_GAP, MAX_SECONDS, Record, SizeLimit,
                        folder_ok, save_local, summary)
 
-START, STOP = 0x7a, 0x79  # F11 / F10
+assert tuple(duel_keys.LABELS) + ("modifier",) == ACTIONS
 
 class End(Exception):
     def __init__(self,reason,hp=None):
@@ -29,7 +37,10 @@ def game_pid():
 
 class Game:
     """Standby reads only the private game identity and its two foreground hotkeys."""
-    def __init__(self):
+    layout=duel_keys.Layout("player")
+
+    def __init__(self,layout=None):
+        if layout is not None:self.layout=layout
         self.pid=game_pid()
         self.reader=self.target=self.window=None
         self.identity=None
@@ -50,20 +61,20 @@ class Game:
 
     def start_pressed(self):
         if not self.foreground():return None
-        if self.ui.GetAsyncKeyState(STOP)&0x8000:return None
-        return bool(self.ui.GetAsyncKeyState(START)&0x8000)
+        if self.ui.GetAsyncKeyState(self.layout.stop)&0x8000:return None
+        return bool(self.ui.GetAsyncKeyState(self.layout.start)&0x8000)
 
     def stop_pressed(self):
-        return bool(self.foreground() and self.ui.GetAsyncKeyState(STOP)&0x8000)
+        return bool(self.foreground() and self.ui.GetAsyncKeyState(self.layout.stop)&0x8000)
 
     def guard(self):
         if not self.foreground():
             self.menu_pause=False
             raise End("focus")
         state=self.ui.GetAsyncKeyState
-        if state(STOP)&0x8000:raise End("manual")
+        if state(self.layout.stop)&0x8000:raise End("manual")
         # Stop on common menu, text-input and overlay shortcuts. Never store these.
-        if any(state(k)&0x8000 for k in (0x1b,0x09,0x12,0x5b,0x5c,0x0d,0x47)):
+        if any(state(k)&0x8000 for k in self.layout.menu) or (state(0x12)&0x8000 and state(0x09)&0x8000):
             self.menu_pause=True
             raise End("menu")
 
@@ -128,20 +139,12 @@ class Game:
         return self._checked(first=first)
 
     def actions(self):
-        # Fixed game controls only, limited to an already bound and locked live pair.
+        # Configured combat controls only, limited to an already bound and locked live pair.
         if self.target is None or self.target.source_slot is None:raise End("not_ready")
         self._checked(check_only=True)
-        held=self.ui.GetAsyncKeyState
-        modifier=bool(held(0x10)&0x8000)
-        left_mouse=bool(held(0x01)&0x8000)
-        right_mouse=bool(held(0x02)&0x8000)
-        intent=(held(0x57)&0x8000, held(0x53)&0x8000, held(0x41)&0x8000, held(0x44)&0x8000,
-                held(0x20)&0x8000, held(0x46)&0x8000, held(0x58)&0x8000,
-                left_mouse and not modifier, right_mouse and not modifier,
-                (held(0x25)&0x8000) or modifier and left_mouse,
-                (held(0x27)&0x8000) or modifier and right_mouse,modifier)
+        intents=self.layout.actions(self.ui.GetAsyncKeyState)
         self.guard()
-        return [name for name,active in zip(ACTIONS,intent,strict=True) if active]
+        return intents
 
     def close(self):
         if self.reader is not None:

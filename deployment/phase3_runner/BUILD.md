@@ -43,3 +43,5 @@ $wheel = (Resolve-Path ".build-wheels\torch-2.7.1+cpu-cp312-cp312-win_amd64.whl"
 2. 用该项目本机 Python 运行 `export_model.py .build-export 2254 2255`。只填本次真实存在的候选。脚本核对身份、源文件和三份动作分支，使用训练树的证据核验流程，导出可读数值元数据和 NPZ 张量。绝对来源路径会被移除，字典结构指纹随之变化，所有可训练参数须与原模型逐一相同。随包的窗口表和后滚条件只保留查表信息与校准摘要。
 3. 运行 `build.py .build-stage .build-export 2254 2255`。这一步保留研究代码不动，只对发行副本进行接口适配。Windows 环境按上一节组装到 `.build-stage/runtime/`，版本文件位于同一级。用 `.build-stage/runtime/python.exe -B -X utf8 .build-stage/selftest.py` 核对运行端，再使用 `.build-stage/rebuild.py .build-stage .\build-new.zip` 生成分发包。重新解压测试并扫查个人路径、身份、密钥和本机资料，最终再实机验收失焦、停控、局末松键、录制和动作。
 4. 新增版本的结构或策略变化需要同步维护 `export_model.py`、`portable_binding.py`、审计样本和回归测试。更换单一文件名无法替换版本。ZIP 摘要、源检查点摘要和派生数值模型清单摘要用途不同，除模型自身外还需一起验证校准与动作分支。
+
+duel_keys.py 定义两端共用的本机键位设置，由采集器构建脚本复制。runner_keys.py 只在发送与释放时翻译动作。keybindings.json 不进入构建。

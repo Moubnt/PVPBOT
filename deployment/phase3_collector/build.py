@@ -15,7 +15,7 @@ import zipfile
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-NAME="PVPBOT-PlayerCollector-1.0-win-x64"
+NAME="PVPBOT-PlayerCollector-1.1-win-x64"
 APP=("player_panel.py","duel_data.py","duel_session.py","pair_review.py","check_portable.py")
 SHARED=("pvpbot/__init__.py","pvpbot/memory/__init__.py","pvpbot/memory/elden_ring.py",
         "pvpbot2/__init__.py","pvpbot2/duel_target.py","pvpbot2/primary_clock.py")
@@ -52,6 +52,7 @@ def bundle(dest):
             ignore=shutil.ignore_patterns("demos","tests","*.pyc","*.pdb","*.lib","*.exp"))
     (runtime/"python312._pth").write_text(".\nDLLs\npython312.zip\nvendor\n../app\n",encoding="ascii")
     copy(HERE,app,APP)
+    copy(HERE.parent/"phase3_runner",app,["duel_keys.py","ui_language.py"])
     copy(ROOT,app,SHARED)
     # Older source checkouts include two example character names in the reader's
     # field description and class docstring. Keep those examples out of public files.

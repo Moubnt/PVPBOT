@@ -19,7 +19,10 @@ else:
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from duel_data import LOCAL, REASONS, export_session, read_local, encoded, summary
-from duel_session import capture
+from duel_session import Game, capture, duel_keys
+import ui_language as ui
+from ui_language import T,caption
+ui.init(BASE)
 
 INK="#172940"
 GREEN="#087764"
@@ -60,24 +63,30 @@ class Panel:
         self.events=queue.Queue()
         self.worker=None
         self.listen=listen
+        self.configuring=False
+        try:self.layout=duel_keys.read_layout(BASE,"player")
+        except (ValueError,OSError):self.layout=None
         self.records={}
         self.last_message=""
         self.stop_requested=False
         header=tk.Frame(root,bg=INK,padx=24,pady=14)
         header.pack(fill="x")
         text(header,"玩家对战采集器",17,"white",True).pack(side="left")
-        text(header,"PVPBOT   /   仅本地保存   ·   1.0",10,"#A5E4CF",True).pack(side="right")
+        text(header,"PVPBOT   /   仅本地保存   ·   1.1",10,"#A5E4CF",True).pack(side="right")
         card=tk.Frame(root,bg="white",padx=18,pady=12)
         card.pack(fill="x",padx=18,pady=(14,8))
-        text(card,"仅在双方同意时按 F11 开始   ·   F10 停止并保存",13,GREEN,True).pack(anchor="w")
+        self.head=text(card,"仅在双方同意时按 F11 开始   ·   F10 停止并保存",13,GREEN,True)
+        self.head.pack(anchor="w")
         text(card,"仅限双方同意的私房对战。游戏在前台即可开始会话，锁定玩家后自动采集。失锁或切出时暂停。",10).pack(anchor="w",pady=(9,2))
-        text(card,"只保存游戏战斗操作、双方血量、动画和相对位置等。打开聊天或菜单前请按 F10。",10).pack(anchor="w")
+        text(card,"只保存游戏战斗操作、双方血量、动画和相对位置等。打开聊天或菜单前请先停录。",10).pack(anchor="w")
         text(card,"不录桌面或账号，不接管角色。数据仅存本机，是否分享由你决定。",10).pack(anchor="w",pady=(2,8))
         row=tk.Frame(card,bg="white")
         row.pack(fill="x")
         self.stopbtn=button(row,"停止并保存",self.stop,state="disabled")
         self.stopbtn.pack(side="left")
-        text(row,"录制中重复按 F11 不会开始新的会话。",10,MUTED).pack(side="right")
+        self.keybtn=button(row,"键位设置",self.configure_keys)
+        self.keybtn.pack(side="left",padx=8)
+        text(row,"先核对本机游戏键位，录制中不可改。",10,MUTED).pack(side="right")
         self.status=text(root,"尚未录制   ·   等待游戏",10,GREEN,True,wraplength=640)
         self.status.pack(fill="x",padx=26,pady=(0,8))
         archive=tk.Frame(root,bg="white",padx=18,pady=12)
@@ -111,8 +120,14 @@ class Panel:
         self.deletebtn.pack(side="left",padx=8)
         self.exportbtn=button(row,"导出会话",self.export,True)
         self.exportbtn.pack(side="right")
-        self.controls=(self.previewbtn,self.deletebtn,self.exportbtn)
-        text(root,"仅在游戏前台采集  ·  片段数不代表对局数  ·  仅手动导出，不上传",9,MUTED).pack(anchor="w",padx=22,pady=(0,11))
+        def refresh():
+            for key,title in zip(cols,["本机保存时间","会话编号","片段数","大小"]):
+                tree.heading(key,text=T(title))
+        self.lang=ui.switch(header,root,BASE,refresh)
+        ui.translate(root)
+        refresh()
+        self.controls=(self.lang,self.previewbtn,self.deletebtn,self.exportbtn,self.keybtn)
+        text(root,"自愿提交三期数据  ·  请手动发送导出的 ZIP 到 2206053069@qq.com  ·  不自动上传",9,MUTED).pack(anchor="w",padx=22,pady=(0,11))
         self.overlay=tk.Toplevel(root)
         self.overlay.withdraw()
         self.overlay.overrideredirect(True)
@@ -135,12 +150,32 @@ class Panel:
             root.update_idletasks()
         root.minsize(root.winfo_reqwidth(),root.winfo_reqheight())
         root.protocol("WM_DELETE_WINDOW",self.close)
-        root.bind("<F10>",lambda _:self.stop())
+        self.refresh_keys()
         if self.listen:self.wait()
         root.after(50,self.poll)
 
+    def refresh_keys(self):
+        if not self.layout:
+            self.notice("键位配置无效。请打开「键位设置」重新保存。",True)
+            return
+        caption(self.head,self.layout.describe("仅在双方同意时按 F11 开始   ·   F10 停止并保存"))
+        self.root.bind("<"+self.layout.values["stop"]+">",lambda _:self.stop())
+
+    def configure_keys(self):
+        if self.busy or self.closed or self.configuring:return
+        self.configuring=True
+        if self.worker:self.flag.set()
+        try:
+            if self.layout:self.root.unbind("<"+self.layout.values["stop"]+">")
+            self.layout=duel_keys.editor(self.root,BASE,"player",self.layout)
+            self.last_message=""
+            self.refresh_keys()
+        finally:
+            self.configuring=False
+        if self.listen:self.wait()
+
     def notice(self,msg,bad=False):
-        self.status.configure(text=msg,fg=RED if bad else GREEN)
+        caption(self.status,msg,fg=RED if bad else GREEN)
 
     def directories(self):
         if self.directory.name==DATA_FOLDER:
@@ -163,7 +198,7 @@ class Panel:
             try:
                 stamp=time.strftime("%Y-%m-%d  %H:%M:%S",time.localtime(files[0].stat().st_mtime))
                 size=sum(p.stat().st_size for p in files)
-                name=code if isinstance(code,str) else "无法读取"
+                name=code if isinstance(code,str) else T("无法读取")
                 item=self.tree.insert("","end",values=(stamp,name,len(files),f"{size/1024:.1f} KB"))
                 self.records[item]=files
             except OSError:self.notice(REASONS["storage"],True)
@@ -175,12 +210,13 @@ class Panel:
         self.stopbtn.configure(state="normal" if value else "disabled")
 
     def wait(self):
-        if self.closed or self.worker is not None:return
+        if self.closed or self.worker is not None or self.configuring or not self.layout:return
         self.flag=threading.Event()
         self.stop_requested=False
         def send(status,value):self.events.put((status,value))
+        layout=self.layout
         def work():
-            try:result=capture(self.directory,self.flag,send)
+            try:result=capture(self.directory,self.flag,send,factory=lambda:Game(layout))
             except Exception:result="error",0
             send("end",result)
         self.worker=threading.Thread(target=work,name="player_session",daemon=False)
@@ -199,13 +235,14 @@ class Panel:
                     self.root.destroy()
                     return
                 self.reload()
+                if self.configuring or not self.layout:continue
                 self.last_message=f"{REASONS[reason]}   ·   已保存 {saved} 段   ·   "
-                self.notice(self.last_message+"等待 F11",reason not in ("manual","cancel"))
+                self.notice(self.last_message+self.layout.describe("等待 F11"),reason not in ("manual","cancel"))
                 if self.listen:self.root.after(150,self.wait)
                 continue
-            if self.stop_requested:continue
+            if self.stop_requested or self.configuring or not self.layout:continue
             if key=="armed":
-                self.notice(self.last_message+"已就绪   ·   在游戏内按 F11 开始会话")
+                self.notice(self.last_message+self.layout.describe("已就绪   ·   在游戏内按 F11 开始会话"))
                 continue
             if key=="waiting":
                 self.notice(self.last_message+"等待《艾尔登法环》   ·   请只开启一个游戏进程")
@@ -226,7 +263,8 @@ class Panel:
                 else:
                     msg="会话已开启   ·   回到游戏并锁定对手后自动采集   ·   F10 停止"
             else:msg=f"正在保存片段 {value}   ·   F10 停止"
-            self.banner.configure(text=msg,bg="#A72927" if key=="live" else INK)
+            msg=self.layout.describe(msg)
+            caption(self.banner,msg,bg="#A72927" if key=="live" else INK)
             self.notice(msg)
         self.root.after(50,self.poll)
 
@@ -235,7 +273,7 @@ class Panel:
             self.stop_requested=True
             self.flag.set()
             self.notice("正在停止并保存本次会话。")
-            self.banner.configure(text="停止中",bg=INK)
+            caption(self.banner,"停止中",bg=INK)
 
     def close(self):
         self.closed=True
@@ -263,7 +301,7 @@ class Panel:
         modal.configure(bg=LIGHT)
         row=tk.Frame(modal,bg=LIGHT)
         row.pack(fill="x",padx=12,pady=8)
-        selector=ttk.Combobox(row,state="readonly",width=13,values=[f"片段 {i+1}" for i in range(len(files))])
+        selector=ttk.Combobox(row,state="readonly",width=13,values=[T(f"片段 {i+1}") for i in range(len(files))])
         selector.current(0)
         selector.pack(side="left")
         title=text(row,"",11,INK,True)
@@ -277,18 +315,20 @@ class Panel:
             try:
                 rows=read_local(files[selector.current()])
                 h,end=rows[0],rows[-1]
-                title.configure(text=f"{h['session_code']}   ·   {end['frames']} 帧   ·   {end['t_us']/1e6:.2f} 秒   ·   {REASONS[end['reason']]}")
+                caption(title,f"{h['session_code']}   ·   {end['frames']} 帧   ·   {end['t_us']/1e6:.2f} 秒   ·   {REASONS[end['reason']]}")
                 lines=rows if len(rows)<=24 else [*rows[:18],None,*rows[-6:]]
                 view.insert("1.0","\\n\\n".join(encoded(r).decode("ascii").strip() if r else "…" for r in lines))
-            except Exception:title.configure(text="该片段数据异常，无法预览。")
+            except Exception:caption(title,"该片段数据异常，无法预览。")
             view.configure(state="disabled")
         selector.bind("<<ComboboxSelected>>",show)
+        modal.transient(self.root)
+        ui.translate(modal)
         show()
 
     def remove(self):
         files=self.selected()
         if not files:return
-        if not messagebox.askyesno("删除本机会话",f"永久删除该会话的 {len(files)} 个本机片段？已导出的文件不受影响。",default="no"):return
+        if not messagebox.askyesno(T("删除本机会话"),T(f"永久删除该会话的 {len(files)} 个本机片段？已导出的文件不受影响。"),default="no"):return
         try:
             for path in files:
                 if (path.parent not in self.directories() or not LOCAL.fullmatch(path.name)
@@ -305,7 +345,7 @@ class Panel:
         if self.busy:return
         selected=[self.records[i] for i in self.tree.selection()]
         if not selected:return
-        target=filedialog.askdirectory(title="选择会话压缩包的保存文件夹")
+        target=filedialog.askdirectory(title=T("选择会话压缩包的保存文件夹"))
         if not target:return
         try:
             if any(Path(target).resolve()==p.resolve() for p in self.directories()):
@@ -328,7 +368,7 @@ def main():
     kernel.CreateMutexW.restype=w.HANDLE
     token=kernel.CreateMutexW(None,False,r"Local\PVPBOT_DuelHotkeys_2254")
     if not token or c.get_last_error()==183:
-        messagebox.showinfo("玩家采集器","请先关闭本机的代打面板或其他采集器。两个软件不能在同一台电脑上同时使用 F11。")
+        messagebox.showinfo(T("玩家采集器"),T("请先关闭本机的代打面板或其他采集器。两个软件不能在同一台电脑上同时运行。"))
         return
     root=tk.Tk()
     Panel(root,BASE/DATA_FOLDER,listen=True)

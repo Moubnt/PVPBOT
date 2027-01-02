@@ -43,3 +43,7 @@
 *.sqlite*
 *.dmp
 *.bak
+
+# Local keyboard and mouse settings
+keybindings.json
+ui_language.txt

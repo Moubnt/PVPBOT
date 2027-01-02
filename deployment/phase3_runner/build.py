@@ -115,7 +115,7 @@ def stage(dest,export,versions):
     for folder in ('data','configs'):
         for f in (export/folder).rglob('*'):
             if f.is_file(): copy(f,dest/f.relative_to(export))
-    for n in ('portable_binding.py','probe_policy.py','panel.py','selftest.py','README.md','MODEL_LICENSE.md','import_frames.py','import_frames.cmd','rebuild.py','run.cmd','test.cmd'):
+    for n in ('portable_binding.py','probe_policy.py','panel.py','duel_keys.py','ui_language.py','runner_keys.py','selftest.py','README.md','MODEL_LICENSE.md','import_frames.py','import_frames.cmd','rebuild.py','run.cmd','test.cmd'):
         if (SRC/n).exists():copy(SRC/n,dest/n)
     copy(ROOT/'data/frame_data/legacy/build_v5_frame_catalog.py',dest/'data/frame_data/legacy/build_v5_frame_catalog.py')
     vlist={v:sha(dest/f'models/V{v}/index.json') for v in versions}

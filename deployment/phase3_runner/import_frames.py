@@ -240,37 +240,39 @@ def fetch_install(root=HERE, progress=None, cancelled=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="V2254 / V2255 本地帧表导入，不联网。")
-    parser.add_argument("source", nargs="?", type=Path, help="已合法取得的 1.17 原始 JSON 目录")
-    parser.add_argument("--verify", action="store_true", help="仅检查现有帧表")
+    import ui_language as ui
+    ui.init(HERE)
+    parser = argparse.ArgumentParser(description=ui.T("V2254 / V2255 本地帧表导入，不联网。"))
+    parser.add_argument("source", nargs="?", type=Path, help=ui.T("已合法取得的 1.17 原始 JSON 目录"))
+    parser.add_argument("--verify", action="store_true", help=ui.T("仅检查现有帧表"))
     args = parser.parse_args()
     if args.verify and args.source:
-        parser.error("校验现有帧表时无需提供原始目录。")
+        parser.error(ui.T("校验现有帧表时无需提供原始目录。"))
     try:
         if args.verify:
             verify()
         else:
             if args.source is None:
                 from tkinter import Tk, filedialog
-                print("请选取有权使用的本地 1.17 数据目录，需包含以下五份文件。", flush=True)
+                print(ui.T("请选取有权使用的本地 1.17 数据目录，需包含以下五份文件。"), flush=True)
                 print("、".join(INPUTS), flush=True)
                 window = Tk()
                 try:
                     window.withdraw()
                     selected = filedialog.askdirectory(
-                        parent=window, title="选择已合法取得的 1.17 原始数据目录", mustexist=True)
+                        parent=window, title=ui.T("选择已合法取得的 1.17 原始数据目录"), mustexist=True)
                 finally:
                     window.destroy()
                 if not selected:
-                    print("已取消，没有导入。")
+                    print(ui.T("已取消，没有导入。"))
                     return 0
                 args.source = Path(selected)
-            print("正在本机核验并生成帧表，请稍候。", flush=True)
+            print(ui.T("正在本机核验并生成帧表，请稍候。"), flush=True)
             install(args.source)
-        print("V2254 / V2255 帧表校验通过，可以启动代打面板。")
+        print(ui.T("V2254 / V2255 帧表校验通过，可以启动代打面板。"))
         return 0
     except (ValueError, OSError, RuntimeError, ImportError) as exc:
-        print(f"帧表准备失败。{exc}", file=sys.stderr)
+        print(ui.T(f"帧表准备失败。{exc}"), file=sys.stderr)
         return 1
 
 

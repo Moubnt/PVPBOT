@@ -16,7 +16,7 @@ def files(src):
         for f in sorted((src/folder).rglob('*')):
             if f.is_file() and f.suffix in ('.py','.json','.toml','.gz') and 'local' not in f.parts:
                 yield f.relative_to(src).as_posix(),f
-    for n in ('calibration48.py','jump_policy.py','portable_binding.py','probe_policy.py','panel.py',
+    for n in ('calibration48.py','jump_policy.py','portable_binding.py','probe_policy.py','panel.py','duel_keys.py','ui_language.py','runner_keys.py',
               'selftest.py','run.cmd','test.cmd','README.md','MODEL_LICENSE.md','import_frames.py','import_frames.cmd','runtime.json','rebuild.py','release_ids.py'):
         yield n,src/n
 
@@ -50,6 +50,8 @@ def make_package(src,bundle,out,*,only=None):
             f=d/name
             if Path(name).name!=name or digest(f)!=h:raise ValueError(f'Invalid model asset {v} {name}')
             inventory[f.relative_to(bundle).as_posix()]=f
+    for py in inventory.values():
+        if py.suffix=='.py':compile(py.read_bytes(),py.name,'exec')
     inventory['代打面板.cmd']=src/'run.cmd'
     for f in sorted((bundle/'runtime').rglob('*')):
         if not f.is_file() or '__pycache__' in f.parts or f.suffix in ('.pyc','.pyo'):continue

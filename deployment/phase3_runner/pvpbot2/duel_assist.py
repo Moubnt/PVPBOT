@@ -16,14 +16,19 @@ import uuid
 
 from .duel_target import DuelTarget, DuelTargetError
 from .duel_recording import LocalRecording
-from .input_runtime import ControlBusyError, InputRuntime, LegacyInputBackend, WindowsControlMutex
+from .input_runtime import ControlBusyError, InputRuntime, WindowsControlMutex
+from runner_keys import MappedBackend
+from duel_keys import Layout
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "runs/duel"
 from portable_binding import VERSIONS, load_actor, outcome
 session_config = None
 PERIOD = 1 / 30
-F10, F11 = 0x79, 0x7A
+DEFAULT_KEYS = Layout("runner")
+
+def keys_for_session():
+    return getattr(session_config, "layout", DEFAULT_KEYS)
 
 
 class Stopped(RuntimeError):
@@ -54,15 +59,16 @@ class StopGuard:
     def __init__(self, pid, quit_event):
         self.pid, self.quit_event = pid, quit_event
         self.reason = None
+        self.layout = keys_for_session()
 
     def lease(self):
         try:
             if not self.reason:
                 if self.quit_event.is_set():
                     self.reason = "关闭面板"
-                elif down(F10):
+                elif down(self.layout.stop):
                     self.reason = "F10 手动停止"
-                elif down(0x1B) or down(ord("G")):
+                elif down(0x1B) or down(self.layout.map):
                     self.reason = "打开菜单或地图"
                 elif not foreground(self.pid):
                     self.reason = "游戏失去前台"
@@ -78,21 +84,25 @@ class StopGuard:
             raise Stopped(self.reason)
 
 
-class GuardedKeys(LegacyInputBackend):
+class GuardedKeys(MappedBackend):
     target = None
 
-    def press(self, key):
+    def check_live(self):
         if not self.guard.lease()[0]:
             raise Stopped(self.guard.reason)
         if self.target is not None:
             self.target.verify()
             if not self.guard.lease()[0]:
                 raise Stopped(self.guard.reason)
+
+    def press(self, key):
+        self.check_live()
         super().press(key)
 
 
 def live_runtime(adapter, guard, target):
     keys = GuardedKeys.from_toml(ROOT / "configs/actions/base_actions.toml")
+    keys.configure(guard.layout)
     keys.guard = guard
     keys.target = target
     return InputRuntime(keys, full_tactics=True, retap_gap_s=.020,
@@ -443,7 +453,8 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
     report("frames", f"帧表 {frames.version}   ·   已载入   ·   {len(frames.raw_entries):,} 条动画")
     # Warm the read-only handle before accepting F11. A hotkey held during
     # launch, startup verification or game restart must never arm a session.
-    held = down(F11)
+    layout = keys_for_session()
+    held = down(layout.start)
     process = reader = None
     report("loading", "模型已加载。请打开泳池 2.0.3 普通版或训练版，等待面板就绪。")
     try:
@@ -465,7 +476,7 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
                     report("loading", "等待泳池 2.0.3 就绪，正在自动重试。请确认版本、组件和游戏启动方式。")
                     quit_event.wait(3)
                     continue
-                held = down(F11)
+                held = down(layout.start)
                 next_poll = time.monotonic() + 1
                 report("ready", "锁定对方玩家后，在游戏窗口内按 F11。")
             if time.monotonic() >= next_poll:
@@ -475,9 +486,9 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
                     reader = None
                     report("loading", "游戏已退出，正在等待重新启动。")
                     continue
-            key = down(F11)
+            key = down(layout.start)
             edge, held = key and not held, key
-            if not edge or down(F10) or not foreground(pid):
+            if not edge or down(layout.stop) or not foreground(pid):
                 continue
             try:
                 guard = StopGuard(pid, quit_event)
@@ -501,7 +512,7 @@ def _panel_loop(quit_event, report, *, record_enabled=None, record_report=None):
                 raise
             except Exception as exc:
                 report("stopped", f"接管已中止。{str(exc)[:110]}")
-            held = down(F11)
+            held = down(layout.start)
     finally:
         if reader is not None:
             reader.close()

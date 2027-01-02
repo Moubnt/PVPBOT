@@ -9,6 +9,10 @@ import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
 import portable_binding as binding
+import duel_keys
+import ui_language as ui
+from ui_language import T,caption
+ui.init(binding.ROOT)
 from pvpbot2 import duel_assist as duel
 
 BG='#101921'
@@ -24,6 +28,8 @@ RECORDS=duel.OUTPUT/'模型对战数据'
 class Panel:
     def __init__(self,root):
         self.root=root
+        try:self.layout=duel_keys.read_layout(binding.ROOT,"runner")
+        except (ValueError,OSError):self.layout=None
         self.worker=None
         self.closing=False
         self.events=queue.Queue()
@@ -34,10 +40,10 @@ class Panel:
         root.option_add('*Font',('Microsoft YaHei UI',10))
         self.version=tk.StringVar()
         self.share=tk.BooleanVar(value=True)
-        self.status=tk.StringVar(value='选择版本后点「载入模型」。换版本请先卸载当前模型。')
-        self.frame_note=tk.StringVar(value=self.local_frames())
-        self.message=tk.StringVar()
-        self.score=tk.StringVar(value='模型  0   ·   玩家  0   ·   同归  0')
+        self.status=ui.DisplayVar(value='选择版本后点「载入模型」。换版本请先卸载当前模型。')
+        self.frame_note=ui.DisplayVar(value=self.local_frames())
+        self.message=ui.DisplayVar()
+        self.score=ui.DisplayVar(value='模型  0   ·   玩家  0   ·   同归  0')
         self.record_enabled=threading.Event()
         def block(col=BG):
             w=tk.Frame(root,bg=col,padx=18,pady=11)
@@ -51,12 +57,13 @@ class Panel:
                              activeforeground=BG,relief='flat',padx=13,pady=6,cursor='hand2')
         top=block()
         label(top,'PVPBOT    /    私人对练',ACCENT,16).pack(side='left')
+        self.lang=ui.switch(top,root,binding.ROOT,self.refresh_language)
         self.badge=label(top,'未载入',DIM,11)
         self.badge.pack(side='right')
         bar=block(CARD)
-        styles={2254:'进攻版',2255:'保守版'}
+        self.styles=styles={2254:'进攻版',2255:'保守版'}
         offered=sorted(binding.VERSIONS,key=lambda v:(v!=2254,v))
-        self.models={f'V{v}  {styles.get(v, "自定义版")}':v for v in offered}
+        self.models={f'V{v}  {T(styles.get(v, "自定义版"))}':v for v in offered}
         self.picker=ttk.Combobox(bar,width=16,textvariable=self.version,state='readonly',
                                  values=list(self.models))
         self.picker.grid(row=0,column=0,padx=(0,14))
@@ -66,7 +73,8 @@ class Panel:
         self.stop_btn=button(bar,'卸载模型',self.stop,'#35475a')
         self.stop_btn.grid(row=0,column=2,padx=10)
         self.stop_btn.configure(state='disabled')
-        label(bar,'自动识别泳池 2.0.3',DIM).grid(row=0,column=3,sticky='e')
+        self.key_btn=button(bar,'键位设置',self.configure_keys,'#35475a')
+        self.key_btn.grid(row=0,column=3,sticky='e')
         hot=block()
         self.begin=label(hot,'',ACCENT,13,disabledforeground=OFF)
         self.begin.pack(side='left')
@@ -90,14 +98,23 @@ class Panel:
         self.opt=tk.Checkbutton(settings,text='对战时在本机保存模型数据',variable=self.share,bg=BG,
                      fg=INK,activebackground=BG,activeforeground=INK,selectcolor=CARD,command=self.toggle)
         self.opt.pack(anchor='w')
-        label(settings,'仅限双方同意的私房。按 F11 接管，数据只存本机。',DIM).pack(anchor='w')
+        label(settings,'仅限双方同意的私房。自动识别泳池 2.0.3，键位按本机游戏设置。',DIM).pack(anchor='w')
         label(settings,'模型仅限非商业使用。进房、刷新、喝药和锁定由玩家操作。',DIM).pack(anchor='w')
         foot=block()
         button(foot,'打开记录文件夹',self.open_data).pack(side='right')
         label(foot,'',INK,10,textvariable=self.message,wraplength=355,height=2).pack(side='left')
+        ui.translate(root)
         self.state('idle')
         self.toggle()
+        self.check_layout()
         root.after(60,self.poll)
+
+    def refresh_language(self):
+        selected=self.picker.current()
+        self.models={f'V{v}  {T(self.styles.get(v, "自定义版"))}':v for v in self.models.values()}
+        self.picker.configure(values=list(self.models))
+        if selected>=0:self.picker.current(selected)
+        for var in (self.status,self.message,self.score,self.frame_note):var.set(var.original)
 
     @staticmethod
     def local_frames():
@@ -111,21 +128,35 @@ class Panel:
         ready=phase=='ready'
         active=phase=='active'
         self.phase=phase
+        self.lang.configure(state="normal" if phase=="idle" else "disabled")
+        self.key_btn.configure(state="normal" if phase=="idle" else "disabled")
         self.begin.configure(state='normal' if ready else 'disabled')
         self.end.configure(state='normal' if active else 'disabled')
         self.opt.configure(state='normal' if phase in ('idle','ready') else 'disabled')
-        self.badge.configure(text={'idle':'未载入','loading':'准备中','ready':'就绪',
+        caption(self.badge,{'idle':'未载入','loading':'准备中','ready':'就绪',
                                    'active':'对战中','stopping':'卸载中'}[phase],
                              fg=ACCENT if ready or active else DIM)
 
+    def check_layout(self):
+        self.start_btn.configure(state="normal" if self.layout else "disabled")
+        self.status.set("请先核对本机键位，再载入模型。修改键位前请先卸载模型。" if self.layout else "键位文件无效。请打开「键位设置」重新保存。")
+        self.toggle()
+
+    def configure_keys(self):
+        if self.worker or self.closing:return
+        self.layout=duel_keys.editor(self.root,binding.ROOT,"runner",self.layout)
+        self.check_layout()
+
     def toggle(self):
+        layout=self.layout or duel.DEFAULT_KEYS
+        caption(self.end,layout.describe("F10   停控并停录"))
         if self.share.get():
             self.record_enabled.set()
-            self.begin.configure(text='F11   开打并记录')
-            self.message.set('按 F10 停止接管并保存记录。')
+            caption(self.begin,layout.describe('F11   开打并记录'))
+            self.message.set(layout.describe('按 F10 停止接管并保存记录。'))
         else:
             self.record_enabled.clear()
-            self.begin.configure(text='F11   开打')
+            caption(self.begin,layout.describe('F11   开打'))
             self.message.set('不记录战斗过程，仅保留本机摘要。')
 
     def open_data(self):
@@ -137,11 +168,13 @@ class Panel:
 
     def start(self):
         if self.worker or self.closing:return
+        if not self.layout:return
         if self.version.get() not in self.models:
             self.status.set('请先选择模型。')
             return
         session=binding.Session(self.models[self.version.get()],secrets.token_hex(6).upper(),1)
         self.stop_event=threading.Event()
+        session.layout=self.layout
         duel.session_config=session
         self.count={'模型胜':0,'玩家胜':0,'同归':0,'未判定':0}
         self.start_btn.configure(state='disabled')
@@ -153,7 +186,8 @@ class Panel:
         self.frame_label.configure(fg=ACCENT)
         self.frame_note.set('帧表 1.17   ·   正在检查本地文件')
         self.frame_failed=False
-        def report(kind,text):self.events.put((kind,text))
+        def report(kind,text):
+            self.events.put((kind,session.layout.describe(text) if isinstance(text,str) else text))
         def work():
             try:
                 try:
@@ -206,7 +240,7 @@ class Panel:
                                      else '记录未完整保存，请检查磁盘。')
             elif kind=='fatal':
                 self.closing=True
-                messagebox.showerror('请检查按键状态',data)
+                messagebox.showerror(T('请检查按键状态'),T(data))
             elif kind=='exit':
                 self.worker.join()
                 self.worker=None
@@ -219,7 +253,7 @@ class Panel:
                 self.stop_btn.configure(state='disabled')
                 self.start_btn.configure(state='normal')
                 self.picker.configure(state='readonly')
-                if self.stop_event.is_set():self.status.set('模型已卸载，F11 已停用。可切换版本后重新载入。')
+                if self.stop_event.is_set():self.status.set('模型已卸载，接管已停用。可切换版本后重新载入。')
             elif not self.stop_event.is_set():
                 self.state('ready' if kind in ('stopped','ready') else 'active' if kind=='active' else 'loading')
                 self.status.set(data)
@@ -238,7 +272,7 @@ def main():
         token=kernel.CreateMutexW(None,False,r'Local\PVPBOT_DuelHotkeys_2254')
         if not token or ctypes.get_last_error()==183:
             if token:kernel.CloseHandle(token)
-            messagebox.showinfo('私人对练','无法独占快捷键，请先关闭本机另一份代打面板或玩家采集器。')
+            messagebox.showinfo(T('私人对练'),T('无法独占快捷键，请先关闭本机另一份代打面板或玩家采集器。'))
             return
     try:
         root=tk.Tk()
@@ -256,7 +290,7 @@ def main():
                 app.picker.current(i)
                 assert app.models[app.version.get()]==version
             app.picker.current(0)
-            assert '帧表' in app.frame_note.get() and '已载入' not in app.frame_note.get()
+            assert T('帧表') in app.frame_note.get() and T('已载入') not in app.frame_note.get()
             app.opt.invoke()
             assert not app.record_enabled.is_set()
             root.update_idletasks()

@@ -1,0 +1,165 @@
+"""Run with an extracted Runner's runtime/python.exe -B -X utf8 research/test_keymap.py.
+Only fabricated observations and in-memory button sinks. Never generates system input.
+"""
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"research"))
+import session_review as review
+from duel_data import Record, save_local, export_session, read_local, header
+from duel_session import Game, End, duel_keys as keys
+sys.path.insert(0,str(ROOT/"deployment"/"phase3_runner"))
+import os
+if sys.platform=="win32":
+    _dll=os.add_dll_directory(str(Path(sys.executable).parent/"Lib/site-packages/pywin32_system32"))
+from runner_keys import MappedBackend, physical
+from pvpbot.input.action_executor import ActionExecutor
+
+def preset(role):
+    return dict(keys.defaults(role),forward="I",left="J",back="K",right="L",sprint_roll="鼠标侧键2",
+                jump="G",crouch="Ctrl",light="鼠标左键",guard="鼠标侧键1",heavy="Shift+鼠标左键",
+                skill="Shift+鼠标侧键1",map="M",start="F8",stop="F9")
+
+def model(layout):
+    e=ActionExecutor.from_toml(ROOT/"deployment/phase3_runner/configs/actions/base_actions.toml")
+    e.out=[]
+    e._press=lambda name:e.out.append(("down",name))
+    e._release=lambda name:e.out.append(("up",name))
+    backend=MappedBackend(e)
+    backend.configure(layout,lambda k:k)
+    return backend
+
+def game(layout,held):
+    g=object.__new__(Game)
+    g.layout=layout
+    g.foreground=lambda:1
+    g.target=SimpleNamespace(source_slot=1,verify=lambda:None)
+    g.ui=SimpleNamespace(GetAsyncKeyState=lambda k:0x8000 if k in held else 0)
+    return g
+
+class KeyTests(unittest.TestCase):
+    def test_roundtrip(self):
+        for name in keys.VK: self.assertIsNotNone(physical(name))
+        for role in ("player","runner"):
+            with tempfile.TemporaryDirectory() as tmp:
+                layout=keys.Layout(role,preset(role))
+                keys.save_layout(tmp,layout)
+                self.assertEqual(keys.read_layout(tmp,role).values,layout.values)
+                self.assertEqual(layout.describe("F11/F10"),"F8/F9")
+                with self.assertRaises(ValueError):keys.read_layout(tmp,"runner" if role=="player" else "player")
+                Path(tmp,"keybindings.json").write_text("{","utf8")
+                with self.assertRaises(ValueError):keys.read_layout(tmp,role)
+    def test_invalid(self):
+        for patch in [dict(left="W"),dict(heavy="F10"),dict(stop="F11"),dict(map="S"),
+                      dict(light=""),dict(heavy="W+L"),dict(skill="Alt+F4"),dict(jump="Esc"),
+                      dict(skill="Shift+RMB",crouch="Shift"),dict(start="A")]:
+            with self.assertRaises(ValueError):keys.Layout("player",dict(keys.defaults("player"),**patch))
+    def test_legacy_and_remap(self):
+        old=keys.Layout("runner")
+        alt=keys.Layout("runner",preset("runner"))
+        for profile in (old,alt):
+            bot=model(profile)
+            player=keys.Layout("player",{k:profile.values[k] for k in keys.defaults("player")})
+            for key,action in keys.LOGICAL.items():
+                bot.press(key)
+                self.assertEqual(bot.held,{key})
+                parts=profile.bindings[action][0]
+                self.assertEqual(bot.executor.out,[("down",k) for k in parts])
+                if action in keys.LABELS:
+                    obs=game(player,{keys.VK[k] for k in parts}).actions()
+                    self.assertEqual([x for x in obs if x!="modifier"],[action])
+                bot.release(key)
+                self.assertEqual(bot.executor.out[len(parts):],[("up",k) for k in reversed(parts)])
+                self.assertFalse(bot.held)
+                bot.executor.out.clear()
+    def test_shared_and_interrupt(self):
+        bot=model(keys.Layout("runner",preset("runner")))
+        bot.press("light")
+        bot.press("heavy")
+        bot.release("light")
+        self.assertEqual(bot.held,{"heavy"})
+        bot.press("skill")
+        bot.release("heavy")
+        self.assertNotIn(("up","Shift"),bot.executor.out)
+        bot.release("skill")
+        self.assertEqual(bot.executor.out[-1],("up","Shift"))
+        bot.press("space")
+        bot.press("w")
+        bot.disable()
+        self.assertFalse(bot.enabled or bot.held or any(bot.owners.values()))
+        with self.assertRaises(RuntimeError):bot.press("light")
+        bot.enable()
+        bot.check_live=lambda:(_ for _ in ()).throw(RuntimeError("unlock"))
+        with self.assertRaises(RuntimeError):bot.press("heavy")
+        self.assertFalse(bot.held or any(bot.owners.values()))
+        self.assertEqual(bot.executor.out[-1],("up","Shift"))
+    def test_boundaries(self):
+        held=set()
+        g=game(keys.Layout("player",preset("player")),held)
+        held.add(keys.VK["F11"]);self.assertFalse(g.start_pressed())
+        held.add(keys.VK["F8"]);self.assertTrue(g.start_pressed())
+        held.add(keys.VK["F9"]);self.assertTrue(g.stop_pressed())
+        with self.assertRaises(End):g.actions()
+        held.clear();held.add(ord("G"))
+        self.assertEqual(g.actions(),["jump"])
+        held.add(ord("M"))
+        with self.assertRaises(End):g.actions()
+        held.clear();g.foreground=lambda:None
+        with self.assertRaises(End):g.actions()
+    def test_trainable_export(self):
+        from zipfile import ZipFile
+        import gzip
+        slot=dict(hp=1000,max_hp=1000,stamina=90,max_stamina=100,
+                  animation_clock_observed=True,animation_internal_id=20,
+                  facing_x=1.,facing_z=0.,animation_elapsed_seconds=.2,
+                  position_x=0.,position_z=0.,valid=True,name="SECRET")
+        with tempfile.TemporaryDirectory() as tmp:
+            temp=Path(tmp);files=[]
+            for n,options in enumerate((keys.defaults("player"),preset("player")),1):
+                layout=keys.Layout("player",options)
+                rec=Record("SAMPLE99",n)
+                for i,action in enumerate(("forward","jump","heavy","skill","light","guard","right")):
+                    t=i*33333
+                    rec.frame(t,600,[slot,dict(slot,position_z=2.,hp=1000-50*i)])
+                    chord=layout.bindings[action][-1]
+                    held={keys.VK[k] for k in chord}
+                    rec.poll(t+720,game(layout,held).actions())
+                    rec.poll(t+8000,[])
+                rows=rec.finish(233333,"ended" if n==1 else "unlock",[1000,0] if n==1 else None)
+                files.append(save_local(rows,temp/"original"))
+            path=export_session(files,temp)
+            with ZipFile(path) as z:
+                for obj in z.namelist():
+                    raw=gzip.decompress(z.read(obj))
+                    for banned in (b"SECRET",b"keybindings",b"Shift+",b"@qq.com",b"F11"):
+                        self.assertNotIn(banned,raw)
+            exported=list(review.sessions(path))
+            for p,r in zip(files,exported):self.assertEqual(read_local(p),r)
+            (a,x),(b,y)=map(review.analysis,exported)
+            self.assertEqual(a["result"],"本机胜")
+            self.assertEqual(b["result"],"未判定")
+            self.assertEqual(a["samples"],6)
+            self.assertEqual(a["hp_changes"][-1]["hp"],[1000,700])
+            self.assertEqual([s["intents"] for s in x],[s["intents"] for s in y])
+            self.assertEqual(x[2]["intents"][-2]["held"],["heavy","modifier"])
+            self.assertEqual(x[2]["intents"][-1]["held"],[])
+            old=exported[0]
+            old[0]=header("SAMPLE99",1,"1.0")
+            self.assertEqual(read_local(save_local(old,temp/"legacy")),old)
+            old[1]["self"].pop("animation_clock_observed")
+            self.assertEqual(review.analysis(old)[0]["samples"],5)
+            # Exercise a real backward pass on a disposable head, never published weights.
+            import torch
+            observations=torch.tensor([[s["distance"],s["self"]["stamina"]/100,
+                                        s["target"]["hp"]/1000] for s in x+y])
+            labels=torch.tensor([[float(a in s["intents"][-2]["held"]) for a in keys.LABELS] for s in x+y])
+            net=torch.nn.Linear(3,len(keys.LABELS))
+            loss=torch.nn.functional.binary_cross_entropy_with_logits(net(observations),labels)
+            loss.backward()
+            self.assertTrue(torch.isfinite(loss) and net.weight.grad.abs().sum()>0)
+
+if __name__=="__main__":unittest.main(verbosity=2)

@@ -52,7 +52,7 @@ def verify_ui(root=None):
         app.export()
         with zipfile.ZipFile(Path(tmp)/"PLAYER123456_player.zip") as z:
             assert len(z.namelist())==2
-        assert "同名跳过 1 个" in app.status.cget("text")
+        assert "同名跳过 1 个" in app.status.source_text
         panel.messagebox.askyesno=lambda *a,**kw: True
         app.remove()
         assert src.exists() and all(f.exists() for f in new)

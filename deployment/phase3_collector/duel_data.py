@@ -13,7 +13,7 @@ import zipfile
 from contextlib import contextmanager
 from pathlib import Path
 
-VERSION = "1.0"
+VERSION = "1.1"
 SCHEMA = "duel_local_v2"
 CODE = re.compile(r"[A-Z0-9]{6,12}",re.ASCII)
 LOCAL = re.compile(r"[A-F0-9]{16}\.jsonl\.gz")
@@ -56,12 +56,13 @@ def identify(code,number):
             type(number) is int and 1 <= number <= 9999)
     return code,number
 
-def header(code,number):
+def header(code,number,version=VERSION):
+    require(version in ("1.0",VERSION))
     identify(code,number)
     return dict(kind="start",schema=SCHEMA,side="player",session_code=code,round=number,
-                collector=VERSION,hz=30,input_hz=125,local_only=True,
+                collector=version,hz=30,input_hz=125,local_only=True,
                 clock="relative_monotonic_us",coordinates="relative_to_player_at_first_frame",
-                bindings="duel_keyboard_mouse_v1")
+                bindings="duel_keyboard_mouse_v1" if version=="1.0" else "logical_actions_v1")
 
 def number(x):
     return type(x) in (int,float) and math.isfinite(x) and abs(x)<=10_000_000
@@ -157,7 +158,7 @@ class Record:
 def validate(rows):
     require(4<=len(rows)<=MAX_ROWS)
     start=rows[0]
-    require(start==header(start["session_code"],start["round"]))
+    require(start==header(start["session_code"],start["round"],start.get("collector")))
     last=frames=intents=0
     for r in rows[1:-1]:
         require(type(r) is dict and type(r["t_us"]) is int and
@@ -268,7 +269,7 @@ def export_session(sources,directory):
         with zipfile.ZipFile(raw,"w",compression=zipfile.ZIP_STORED,allowZip64=False) as archive:
             for number,source in sorted(segments.items()):
                 rows=read_local(source)
-                require(rows[0]==header(code,number))
+                require(rows[0]==header(code,number,rows[0].get("collector")))
                 with io.BytesIO() as buf:
                     _write_gzip(rows,buf)
                     # Fixed ZIP metadata and fresh gzip headers keep local paths and times private.
@@ -283,5 +284,5 @@ def summary(path):
     require(LOCAL.fullmatch(path.name) and path.is_file() and not path.is_symlink() and path.stat().st_size<=MAX_PACKED)
     with gzip.open(path,"rb") as z:
         h=json.loads(z.readline(1024))
-    require(h==header(h["session_code"],h["round"]))
+    require(h==header(h["session_code"],h["round"],h.get("collector")))
     return h

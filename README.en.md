@@ -28,6 +28,10 @@ To switch models, press **F10** to stop active play, click **卸载模型 (Unloa
 
 **If you just want to fight the bot, you don't need PlayerCollector.** The two tools work independently. There's no pairing code or match number to enter. Run only one tool per PC at a time. By default, the Runner starts recording when you press F11. To spar without recording the exchange, clear **对战时在本机保存模型数据 (Save model data locally during duels)** before you start.
 
+**Tools 1.1 are in playtesting.** The v2254 downloads still contain the older tools. Use the English / 中文 button in each new panel before loading or recording. Each app remembers its language locally.
+
+**Custom controls (updated tools).** Each PC may use a different layout. Open **键位设置 (Key bindings)** and match the local game once. Runner sends the mapped controls and PlayerCollector stores action names. Game settings are untouched. F11/F10 are defaults and can be reassigned. Controllers and mouse wheels are unsupported. Older builds lack this button.
+
 Neither ZIP includes the game or the mod. PlayerCollector records only designated combat inputs and match state. It doesn't capture your desktop or audio, and it doesn't upload your data automatically. Typing in the game can still trigger a combat key, so stop recording before you type. Before sharing a sample, agree on its use and how to send it. Keep match logs out of public GitHub issues.
 
 **Optional data contributions.** With both players’ consent, preview the session in PlayerCollector, select **导出会话 (Export session)** and email only the exported ZIP to [2206053069@qq.com](mailto:2206053069@qq.com) for future model training and evaluation. Do not post it in Issues or include game saves or program folders.
@@ -185,3 +189,5 @@ Thanks to 游侠并非骑士 for Part 1 of *Cleanrot Knight's Sword vs. Cleanrot
 Thanks to the maintainers and contributors of [ER - Motion Values and Attack Data](https://docs.google.com/spreadsheets/d/1j4bpTbsnp5Xsgw9TP2xv6d8R4qk0ErpE9r_5LGIDraU/edit?gid=419422255#gid=419422255). We used the spreadsheet to calibrate PvP poise damage for the Cleanrot Knight's Sword and Flame Spear in the single-PC prototype.
 
 The original source code and documentation use the [MIT License](LICENSE). The weights of both models are covered separately by the [noncommercial license](deployment/phase3_runner/MODEL_LICENSE.md). See the [source notices](NOTICE.md) for the game, third-party components and data sources.
+
+**Data review.** From the source root, run `python research/session_review.py player.zip --out review` with a new output folder. A single `.jsonl.gz` segment works too. Each segment produces samples and a report with timestamps, states, HP changes and gaps. Missing terminal evidence leaves the result unknown. Inputs indicate intent. Check animations for executed moves. Use these samples for offline imitation and evaluation, never as fresh PPO rollouts.
