@@ -7,7 +7,7 @@
 1. **先征得双方同意。** 只在隔离私房使用，不在官方联机环境运行。在 Windows 10/11 x64 上完整解压到本机可写、不会自动同步的文件夹。先关闭这台电脑上的代打面板，再双击 `玩家对战采集器.cmd`。
 2. 看到「已就绪」后，切回游戏，按 **F11** 开始会话。锁定有效对手后开始采样，确认红色「正在采集」提示。可以连续打多局。失锁、倒下或切出时暂停，回到游戏并重新锁定原对手后续录。
 3. 按 **F10** 或点「停止并保存」。**输入文字、打开聊天或进菜单前先停录**，部分浮层里的战斗按键仍可能被记录。换对手或重启游戏时，请结束旧会话再重新开始。
-4. 在「真人对战数据」里选中会话并点「预览」。每次会话可分成多个片段。愿意分享时点「导出会话」，选另一个本地文件夹，每次会话导出一个 ZIP。文件未加密，请只私下交给约定的接收者。「删除本机记录」不会删除已导出的副本。
+4. 在「真人对战数据」里选中会话并点「预览」。每次会话可分成多个片段。愿意分享时点「导出会话」，选另一个本地文件夹，每次会话导出一个 ZIP。文件未加密，如愿提供给三期训练和评估，请在双方同意后仅将导出的 ZIP 私下发到 2206053069@qq.com。请勿发到公开 Issues。「删除本机记录」不会删除已导出的副本。
 
 **采集范围**　仅在主动录制、游戏位于前台且锁定有效时，采集本机固定战斗键和双方可见状态，包括血量、精力、动画与相对位置。看不到对手按键，不保存角色名，不录屏、不录音、不代打、不自动上传。
 
@@ -22,7 +22,7 @@
 1. **Ask everyone first.** Use an isolated private room and stay out of official online play. Extract the entire ZIP to a writable local folder on Windows 10/11 x64 outside cloud sync. Close the Runner on this PC and open `玩家对战采集器.cmd`.
 2. When you see **已就绪 (Ready)**, switch to the game and press **F11**. Lock on to a player and look for **正在采集 (Recording)** in red. You can play multiple duels. Recording pauses on death, loss of lock-on or switching windows. Return to the game and lock on to the same opponent to resume.
 3. Press **F10** or click **停止并保存 (Stop and save)**. **Stop before typing, opening chat or using menus.** Some overlays still register combat keys. End the session before changing opponents or restarting the game.
-4. In **真人对战数据 (Player data)**, select a session and click **预览 (Preview)**. A session can contain multiple segments. To share it, click **导出会话 (Export session)** and choose another local folder. Each session exports as one unencrypted ZIP. Share it privately with the agreed recipient. **删除本机记录 (Delete local data)** leaves exported copies intact.
+4. In **真人对战数据 (Player data)**, select a session and click **预览 (Preview)**. A session can contain multiple segments. To share it, click **导出会话 (Export session)** and choose another local folder. Each session exports as one unencrypted ZIP. With both players' consent, email only the exported ZIP to 2206053069@qq.com for future training and evaluation. Do not post it in public issues. **删除本机记录 (Delete local data)** leaves exported copies intact.
 
 **What's recorded?** During an active session, the tool samples your designated combat inputs and both fighters' visible state, including HP, stamina, animations and relative positions. The game must have focus and a valid target lock. The tool can't see your opponent's keys. It doesn't store character names, capture video or audio, control the game or upload your files.
 

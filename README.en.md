@@ -30,6 +30,8 @@ To switch models, press **F10** to stop active play, click **卸载模型 (Unloa
 
 Neither ZIP includes the game or the mod. PlayerCollector records only designated combat inputs and match state. It doesn't capture your desktop or audio, and it doesn't upload your data automatically. Typing in the game can still trigger a combat key, so stop recording before you type. Before sharing a sample, agree on its use and how to send it. Keep match logs out of public GitHub issues.
 
+**Optional data contributions.** With both players’ consent, preview the session in PlayerCollector, select **导出会话 (Export session)** and email only the exported ZIP to [2206053069@qq.com](mailto:2206053069@qq.com) for future model training and evaluation. Do not post it in Issues or include game saves or program folders.
+
 **Frame data and compatibility.** The first time you click **载入模型 (Load model)**, the Runner downloads data from [Emilia's frame data site](https://er-frame-data.nyasu.business/about), then converts and verifies it locally. Subsequent loads work offline. Please read the [site's terms](https://er-frame-data.nyasu.business/tos) first. The ZIP doesn't include the site's dataset. If you're offline, the included import tool accepts the same version of the data from a source you're authorized to use. If a game patch changes the sword's hit detection, attack speed or cancel windows, the old frame data may become inaccurate. Check and update the affected entries, then retest the models.
 
 ## How the bot learns
